@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Hlava -->
+  <circle cx="100" cy="100" r="60" fill="#8B7355"/>
+
+  <!-- Kuchařská čepice - spodní část -->
+  <ellipse cx="100" cy="60" rx="65" ry="18" fill="white" stroke="#000" stroke-width="2"/>
+
+  <!-- Kuchařská čepice - horní část (balón) -->
+  <path d="M 40 60 Q 40 15 100 10 Q 160 15 160 60 Z" fill="white" stroke="#000" stroke-width="2"/>
+
+  <!-- Stín/záhyby na čepici -->
+  <path d="M 60 55 Q 60 25 100 18" fill="none" stroke="#E8E8E8" stroke-width="2" opacity="0.5"/>
+  <path d="M 100 18 Q 140 25 140 55" fill="none" stroke="#E8E8E8" stroke-width="2" opacity="0.5"/>
+
+  <!-- Uši (viditelné pod čepicí) -->
+  <ellipse cx="50" cy="62" rx="16" ry="20" fill="#6B5345"/>
+  <ellipse cx="150" cy="62" rx="16" ry="20" fill="#6B5345"/>
+  <ellipse cx="50" cy="65" rx="10" ry="13" fill="#D4A574"/>
+  <ellipse cx="150" cy="65" rx="10" ry="13" fill="#D4A574"/>
+
+  <!-- Maska mývala - tmavá -->
+  <ellipse cx="75" cy="100" rx="28" ry="22" fill="#2C2416"/>
+  <ellipse cx="125" cy="100" rx="28" ry="22" fill="#2C2416"/>
+  <path d="M 50 110 Q 100 120 150 110" fill="#2C2416"/>
+
+  <!-- Bílé oči -->
+  <ellipse cx="75" cy="97" rx="16" ry="18" fill="#F5F5DC"/>
+  <ellipse cx="125" cy="97" rx="16" ry="18" fill="#F5F5DC"/>
+
+  <!-- Zorničky -->
+  <circle cx="75" cy="100" r="8" fill="#1A1A1A"/>
+  <circle cx="125" cy="100" r="8" fill="#1A1A1A"/>
+
+  <!-- Odlesky v očích -->
+  <circle cx="77" cy="97" r="3" fill="white"/>
+  <circle cx="127" cy="97" r="3" fill="white"/>
+
+  <!-- Nosík -->
+  <ellipse cx="100" cy="120" rx="10" ry="8" fill="#2C2416"/>
+
+  <!-- Čumáček -->
+  <ellipse cx="100" cy="130" rx="18" ry="12" fill="#D4A574"/>
+
+  <!-- Úsměv -->
+  <path d="M 100 120 Q 92 128 87 126" stroke="#2C2416" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M 100 120 Q 108 128 113 126" stroke="#2C2416" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+  <!-- Vařečka -->
+  <g transform="translate(165, 110) rotate(35)">
+    <!-- Rukojeť vařečky -->
+    <rect x="-3" y="0" width="6" height="50" fill="#8B4513" rx="3"/>
+    <!-- Kulatá část vařečky -->
+    <circle cx="0" cy="-12" r="15" fill="#C0C0C0"/>
+    <circle cx="0" cy="-12" r="11" fill="#A0A0A0" opacity="0.3"/>
+    <!-- Otvory ve vařečce -->
+    <circle cx="-5" cy="-15" r="3" fill="#8B4513"/>
+    <circle cx="5" cy="-15" r="3" fill="#8B4513"/>
+    <circle cx="0" cy="-8" r="3" fill="#8B4513"/>
+  </g>
+
+  <!-- Bříško/krk -->
+  <ellipse cx="100" cy="155" rx="35" ry="25" fill="#D4A574"/>
+</svg>
