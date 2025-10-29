@@ -1,8 +1,60 @@
-.PHONY: init dev seed clean help
+.PHONY: init dev seed clean help docker-build docker-up docker-down docker-logs docker-shell docker-composer docker-npm docker-init
 
 help: ## Zobrazí nápovědu
 	@echo "Dostupné příkazy:"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
+
+# Docker příkazy
+docker-build: ## Sestaví Docker image
+	@echo "🐳 Sestavuji Docker image..."
+	docker-compose build
+	@echo "✅ Docker image sestaven!"
+
+docker-up: ## Spustí Docker kontejnery
+	@echo "🐳 Spouštím Docker kontejnery..."
+	docker-compose up -d
+	@echo "✅ Kontejnery spuštěny na http://localhost:8000"
+
+docker-down: ## Zastaví Docker kontejnery
+	@echo "🐳 Zastavuji Docker kontejnery..."
+	docker-compose down
+	@echo "✅ Kontejnery zastaveny!"
+
+docker-logs: ## Zobrazí logy z Docker kontejnerů
+	docker-compose logs -f
+
+docker-shell: ## Otevře shell v aplikačním kontejneru
+	docker-compose exec app sh
+
+docker-composer: ## Spustí Composer příkaz (použití: make docker-composer CMD="install")
+	docker-compose run --rm composer $(CMD)
+
+docker-npm: ## Spustí NPM příkaz (použití: make docker-npm CMD="install")
+	docker-compose run --rm node npm $(CMD)
+
+docker-init: ## Inicializuje projekt v Dockeru
+	@echo "🐳 Inicializuji projekt v Dockeru..."
+	@echo "📦 Instaluji závislosti..."
+	docker-compose run --rm composer install
+	docker-compose run --rm node npm install
+	@echo "📝 Vytvářím .env soubor..."
+	@if [ ! -f .env ]; then \
+		cp .env.example .env; \
+		echo "✅ .env soubor vytvořen"; \
+	else \
+		echo "⚠️  .env soubor již existuje"; \
+	fi
+	@echo "🏗️  Builduji Docker kontejner..."
+	docker-compose build
+	@echo "🚀 Spouštím kontejnery..."
+	docker-compose up -d
+	@echo "⏳ Čekám na spuštění kontejnerů..."
+	sleep 5
+	@echo "🔑 Generuji aplikační klíč..."
+	docker-compose exec app php artisan key:generate
+	@echo "🗄️  Spouštím migrace..."
+	docker-compose exec app php artisan migrate --force
+	@echo "✅ Inicializace dokončena! Aplikace běží na http://localhost:8000"
 
 init: ## Inicializuje projekt (instalace závislostí, vytvoření .env, migrace)
 	@echo "📦 Instaluji PHP závislosti..."
