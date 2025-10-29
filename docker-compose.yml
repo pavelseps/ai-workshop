@@ -26,7 +26,7 @@ services:
     image: php:8.3-cli-alpine
     container_name: laravel-dev
     working_dir: /var/www/html
-    command: sh -c "apk add --no-cache nodejs npm && npm install && php -S 0.0.0.0:8000 -t public"
+    command: sh -c "apk add --no-cache nodejs npm && npm install && npm run dev & php -S 0.0.0.0:8000 -t public"
     ports:
       - "8001:8000"
       - "5173:5173"
@@ -35,6 +35,7 @@ services:
       - APP_DEBUG=true
       - DB_CONNECTION=sqlite
       - DB_DATABASE=/var/www/html/database/database.sqlite
+      - VITE_HOST=0.0.0.0
     volumes:
       - .:/var/www/html
     networks:

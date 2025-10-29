@@ -10,10 +10,16 @@ docker-build: ## Sestaví Docker image
 	docker-compose build
 	@echo "✅ Docker image sestaven!"
 
-docker-up: ## Spustí Docker kontejnery
+docker-up: ## Spustí Docker kontejnery (produkční build)
 	@echo "🐳 Spouštím Docker kontejnery..."
 	docker-compose up -d
 	@echo "✅ Kontejnery spuštěny na http://localhost:8000"
+
+docker-dev: ## Spustí Docker kontejnery s hot reload pro development
+	@echo "🐳 Spouštím development kontejnery s hot reload..."
+	docker-compose --profile dev up -d dev
+	@echo "✅ Development server spuštěn na http://localhost:8001"
+	@echo "✅ Vite dev server na http://localhost:5173"
 
 docker-down: ## Zastaví Docker kontejnery
 	@echo "🐳 Zastavuji Docker kontejnery..."
