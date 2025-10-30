@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('app.name', 'Laravel'))</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     <nav>
@@ -37,5 +38,7 @@
     <footer>
         <p>© {{ date('Y') }} MealVal — powered by hlad, caffeine a pár divných commitů. ☕🍜</p>
     </footer>
+
+    @stack('scripts')
 </body>
 </html>

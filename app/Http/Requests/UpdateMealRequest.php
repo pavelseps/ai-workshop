@@ -19,6 +19,11 @@ class UpdateMealRequest extends FormRequest
             'price' => 'nullable|numeric|min:0',
             'allergens' => 'nullable|array',
             'allergens.*' => 'exists:allergens,id',
+            'ingredients' => 'nullable|array',
+            'ingredients.*.id' => 'nullable|exists:meal_ingredients,id',
+            'ingredients.*.name' => 'required|string|max:255',
+            'ingredients.*.quantity' => 'required|numeric|min:0',
+            'ingredients.*.unit' => 'required|string',
         ];
     }
 

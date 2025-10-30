@@ -27,4 +27,9 @@ class Meal extends Model
     {
         return $this->belongsToMany(Allergen::class, 'allergen_meal');
     }
+
+    public function ingredients(): HasMany
+    {
+        return $this->hasMany(MealIngredient::class);
+    }
 }

@@ -49,9 +49,24 @@
         </div>
 
         <div>
+            <h3>Suroviny</h3>
+            <div id="ingredients-container"></div>
+            <button type="button" id="add-ingredient">Přidat surovinu</button>
+        </div>
+
+        <div>
             <a href="{{ route('meals.index') }}">Zrušit</a>
             <button type="submit">Vytvořit jídlo</button>
         </div>
     </form>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const units = @json(array_map(fn($unit) => ['value' => $unit->value, 'label' => $unit->label()], $units));
+    window.initIngredients(units, []);
+});
+</script>
+@endpush
 @endsection

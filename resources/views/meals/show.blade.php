@@ -44,6 +44,19 @@
     </div>
 
     <div>
+        <h3>Suroviny</h3>
+        @if($meal->ingredients->isNotEmpty())
+            <ul>
+                @foreach($meal->ingredients as $ingredient)
+                    <li>{{ $ingredient->name }} - {{ $ingredient->quantity }} {{ $ingredient->unit->value }}</li>
+                @endforeach
+            </ul>
+        @else
+            <p>Žádné suroviny</p>
+        @endif
+    </div>
+
+    <div>
         <h3>Vytvořeno</h3>
         <p>{{ $meal->created_at->format('d.m.Y H:i') }}</p>
     </div>

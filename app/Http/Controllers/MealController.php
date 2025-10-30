@@ -59,6 +59,7 @@ class MealController extends Controller
     {
         return view('meals.create', [
             'allergens' => \App\Models\Allergen::all(),
+            'units' => \App\Unit::cases(),
         ]);
     }
 
@@ -66,6 +67,17 @@ class MealController extends Controller
     {
         $meal = Meal::create($request->validated());
         $meal->allergens()->sync($request->input('allergens', []));
+
+        // Handle ingredients
+        if ($request->has('ingredients')) {
+            foreach ($request->input('ingredients') as $ingredient) {
+                $meal->ingredients()->create([
+                    'name' => $ingredient['name'],
+                    'quantity' => $ingredient['quantity'],
+                    'unit' => $ingredient['unit'],
+                ]);
+            }
+        }
 
         return redirect()
             ->route('meals.index')
@@ -82,6 +94,7 @@ class MealController extends Controller
         return view('meals.edit', [
             'meal' => $meal,
             'allergens' => \App\Models\Allergen::all(),
+            'units' => \App\Unit::cases(),
         ]);
     }
 
@@ -89,6 +102,19 @@ class MealController extends Controller
     {
         $meal->update($request->validated());
         $meal->allergens()->sync($request->input('allergens', []));
+
+        // Handle ingredients - delete all and recreate
+        $meal->ingredients()->delete();
+
+        if ($request->has('ingredients')) {
+            foreach ($request->input('ingredients') as $ingredient) {
+                $meal->ingredients()->create([
+                    'name' => $ingredient['name'],
+                    'quantity' => $ingredient['quantity'],
+                    'unit' => $ingredient['unit'],
+                ]);
+            }
+        }
 
         return redirect()
             ->route('meals.index')
