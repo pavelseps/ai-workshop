@@ -7,44 +7,34 @@ use App\Models\Canteen;
 use App\Models\Meal;
 use App\Models\Menu;
 use App\Services\FilterService;
-use App\Services\RendezesService;
+use App\Services\Sorting;
 use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
-    protected RendezesService $rendezesService;
-
     protected FilterService $filterService;
 
-    public function __construct(RendezesService $rendezesService, FilterService $filterService)
+    public function __construct(FilterService $filterService)
     {
-        $this->rendezesService = $rendezesService;
         $this->filterService = $filterService;
     }
 
     public function index(Request $request)
     {
-        $rendezesiParameterek = $this->rendezesService->getRendezesiParameterek(
-            $request,
-            ['date', 'created_at'],
-            'date',
-            'csokkeno'
-        );
-
         $query = $this->filterService->apply(
             Menu::with(['canteen', 'meal']),
             $request,
             Menu::class
         );
 
-        $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
+        $sortConfig = Sorting::apply($query, $request, Menu::class);
         $menus = $query->get();
 
         return view('menus.index', [
             'menus' => $menus,
-            'rendezesszerint' => $rendezesiParameterek['rendezes_szerint'],
-            'rendezesSorrend' => $rendezesiParameterek['rendezes_sorrend'],
-            'szurok' => $request->only(['canteen_id', 'meal_id', 'date_from', 'date_to']),
+            'sortBy' => $sortConfig->getSortBy(),
+            'sortDirection' => $sortConfig->getSortDirection(),
+            'filters' => $request->only(['canteen_id', 'meal_id', 'date_from', 'date_to']),
         ]);
     }
 

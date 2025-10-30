@@ -15,10 +15,10 @@
             <thead>
                 <tr>
                     <th>
-                        <a href="{{ route('canteens.index', ['rendezes_szerint' => 'name', 'rendezes_sorrend' => $rendezesszerint === 'name' && $rendezesSorrend === 'novekvo' ? 'csokkeno' : 'novekvo']) }}">
+                        <a href="{{ route('canteens.index', ['sort_by' => 'name', 'sort_direction' => $sortBy === 'name' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
                             Název
-                            @if($rendezesszerint === 'name')
-                                @if($rendezesSorrend === 'novekvo')
+                            @if($sortBy === 'name')
+                                @if($sortDirection === 'asc')
                                     ↑
                                 @else
                                     ↓
@@ -27,10 +27,10 @@
                         </a>
                     </th>
                     <th>
-                        <a href="{{ route('canteens.index', ['rendezes_szerint' => 'location', 'rendezes_sorrend' => $rendezesszerint === 'location' && $rendezesSorrend === 'novekvo' ? 'csokkeno' : 'novekvo']) }}">
+                        <a href="{{ route('canteens.index', ['sort_by' => 'location', 'sort_direction' => $sortBy === 'location' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
                             Umístění
-                            @if($rendezesszerint === 'location')
-                                @if($rendezesSorrend === 'novekvo')
+                            @if($sortBy === 'location')
+                                @if($sortDirection === 'asc')
                                     ↑
                                 @else
                                     ↓

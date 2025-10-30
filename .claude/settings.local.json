@@ -7,7 +7,16 @@
       "mcp__playwright__browser_take_screenshot",
       "Bash(php artisan:*)",
       "Bash(./vendor/bin/pint:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "mcp__playwright__browser_click",
+      "Bash(docker exec:*)",
+      "Bash(cat:*)",
+      "Bash(docker-compose restart:*)",
+      "Bash(docker-compose down:*)",
+      "Bash(docker-compose up:*)",
+      "Bash(curl:*)",
+      "Bash(docker logs:*)",
+      "mcp__playwright__browser_close"
     ],
     "deny": [],
     "ask": []

@@ -5,44 +5,34 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CanteenRequest;
 use App\Models\Canteen;
 use App\Services\FilterService;
-use App\Services\RendezesService;
+use App\Services\Sorting;
 use Illuminate\Http\Request;
 
 class CanteenController extends Controller
 {
-    protected RendezesService $rendezesService;
-
     protected FilterService $filterService;
 
-    public function __construct(RendezesService $rendezesService, FilterService $filterService)
+    public function __construct(FilterService $filterService)
     {
-        $this->rendezesService = $rendezesService;
         $this->filterService = $filterService;
     }
 
     public function index(Request $request)
     {
-        $rendezesiParameterek = $this->rendezesService->getRendezesiParameterek(
-            $request,
-            ['name', 'location', 'created_at'],
-            'name',
-            'novekvo'
-        );
-
         $query = $this->filterService->apply(
             Canteen::query(),
             $request,
             Canteen::class
         );
 
-        $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
+        $sortConfig = Sorting::apply($query, $request, Canteen::class);
         $canteens = $query->get();
 
         return view('canteens.index', [
             'canteens' => $canteens,
-            'rendezesszerint' => $rendezesiParameterek['rendezes_szerint'],
-            'rendezesSorrend' => $rendezesiParameterek['rendezes_sorrend'],
-            'szurok' => $request->only(['name', 'location', 'description']),
+            'sortBy' => $sortConfig->getSortBy(),
+            'sortDirection' => $sortConfig->getSortDirection(),
+            'filters' => $request->only(['name', 'location', 'description']),
         ]);
     }
 

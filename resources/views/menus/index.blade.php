@@ -15,10 +15,10 @@
             <thead>
                 <tr>
                     <th>
-                        <a href="{{ route('menus.index', ['rendezes_szerint' => 'date', 'rendezes_sorrend' => $rendezesszerint === 'date' && $rendezesSorrend === 'novekvo' ? 'csokkeno' : 'novekvo']) }}">
+                        <a href="{{ route('menus.index', ['sort_by' => 'date', 'sort_direction' => $sortBy === 'date' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
                             Datum
-                            @if($rendezesszerint === 'date')
-                                @if($rendezesSorrend === 'novekvo')
+                            @if($sortBy === 'date')
+                                @if($sortDirection === 'asc')
                                     ↑
                                 @else
                                     ↓
