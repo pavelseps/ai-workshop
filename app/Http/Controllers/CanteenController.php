@@ -2,51 +2,53 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCanteenRequest;
+use App\Http\Requests\UpdateCanteenRequest;
 use App\Models\Canteen;
-use App\Services\RendezesService;
+use App\Services\SortingService;
+use App\Services\FilterService;
 use Illuminate\Http\Request;
 
 class CanteenController extends Controller
 {
-    protected RendezesService $rendezesService;
+    protected SortingService $sortingService;
+    protected FilterService $filterService;
 
-    public function __construct(RendezesService $rendezesService)
+    public function __construct(SortingService $sortingService, FilterService $filterService)
     {
-        $this->rendezesService = $rendezesService;
+        $this->sortingService = $sortingService;
+        $this->filterService = $filterService;
     }
 
     public function index(Request $request)
     {
-        $rendezesiParameterek = $this->rendezesService->getRendezesiParameterek(
+        $sortingParameters = $this->sortingService->getSortingParameters(
             $request,
             ['name', 'location', 'created_at'],
             'name',
-            'novekvo'
+            'asc'
         );
 
         $query = Canteen::query();
 
-        // filter
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->input('name') . '%');
-        }
+        // Define filter configuration
+        $filterConfig = [
+            'name' => ['type' => 'like'],
+            'location' => ['type' => 'like'],
+            'description' => ['type' => 'like'],
+        ];
 
-        if ($request->filled('location')) {
-            $query->where('location', 'like', '%' . $request->input('location') . '%');
-        }
+        // Apply filters using FilterService
+        $query = $this->filterService->applyFilters($query, $request, $filterConfig);
 
-        if ($request->filled('description')) {
-            $query->where('description', 'like', '%' . $request->input('description') . '%');
-        }
-
-        $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
+        $query = $this->sortingService->applySorting($query, $sortingParameters['sort_by'], $sortingParameters['sort_direction']);
         $canteens = $query->get();
 
         return view('canteens.index', [
             'canteens' => $canteens,
-            'rendezesszerint' => $rendezesiParameterek['rendezes_szerint'],
-            'rendezesSorrend' => $rendezesiParameterek['rendezes_sorrend'],
-            'szurok' => $request->only(['name', 'location', 'description']),
+            'sortBy' => $sortingParameters['sort_by'],
+            'sortDirection' => $sortingParameters['sort_direction'],
+            'filters' => $this->filterService->getActiveFilters($request, $filterConfig),
         ]);
     }
 
@@ -55,15 +57,9 @@ class CanteenController extends Controller
         return view('canteens.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreCanteenRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        Canteen::create($validated);
+        Canteen::create($request->validated());
 
         return redirect()->route('canteens.index')
             ->with('success', 'Jídelna byla úspěšně vytvořena.');
@@ -79,15 +75,9 @@ class CanteenController extends Controller
         return view('canteens.edit', compact('canteen'));
     }
 
-    public function update(Request $request, Canteen $canteen)
+    public function update(UpdateCanteenRequest $request, Canteen $canteen)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        $canteen->update($validated);
+        $canteen->update($request->validated());
 
         return redirect()->route('canteens.index')
             ->with('success', 'Jídelna byla úspěšně aktualizována.');
