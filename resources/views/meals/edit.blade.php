@@ -3,63 +3,124 @@
 @section('title', 'Upravit jídlo')
 
 @section('content')
-<div>
-    <h1>Upravit jídlo</h1>
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center gap-4">
+        <x-button variant="ghost" href="{{ route('meals.index') }}">
+            <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Zpět na seznam
+        </x-button>
+    </div>
 
-    <form action="{{ route('meals.update', $meal) }}" method="POST">
-        @csrf
-        @method('PUT')
+    <div>
+        <h1 class="text-3xl font-bold text-neutral-900">Upravit jídlo</h1>
+        <p class="mt-1 text-neutral-600">{{ $meal->name }}</p>
+    </div>
 
-        <div>
-            <label for="name">Název *</label>
-            <input type="text" name="name" id="name" value="{{ old('name', $meal->name) }}" required>
-            @error('name')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
+    <!-- Form Card -->
+    <x-card>
+        <form action="{{ route('meals.update', $meal) }}" method="POST" class="space-y-6">
+            @csrf
+            @method('PUT')
 
-        <div>
-            <label for="description">Popis</label>
-            <textarea name="description" id="description" rows="4">{{ old('description', $meal->description) }}</textarea>
-            @error('description')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <x-input
+                    label="Název"
+                    name="name"
+                    type="text"
+                    :value="old('name', $meal->name)"
+                    :error="$errors->first('name')"
+                    required
+                    placeholder="Např. Svíčková"
+                    class="md:col-span-2"
+                />
 
-        <div>
-            <label for="price">Cena (Kč)</label>
-            <input type="number" name="price" id="price" value="{{ old('price', $meal->price) }}" step="0.01" min="0">
-            @error('price')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
+                <x-input
+                    label="Cena (Kč)"
+                    name="price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    :value="old('price', $meal->price)"
+                    :error="$errors->first('price')"
+                    placeholder="0.00"
+                />
+            </div>
 
-        <div>
-            <label for="allergens">Alergeny</label>
-            <select name="allergens[]" id="allergens" multiple size="5">
-                @foreach($allergens as $allergen)
-                    <option value="{{ $allergen->id }}" {{ in_array($allergen->id, old('allergens', $meal->allergens->pluck('id')->toArray())) ? 'selected' : '' }}>
-                        {{ $allergen->name }}
-                    </option>
-                @endforeach
-            </select>
-            <p style="font-size: 0.875rem; color: #666;">Držte Ctrl (Cmd na Macu) pro výběr více alergenů</p>
-            @error('allergens')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
+            <x-textarea
+                label="Popis"
+                name="description"
+                :rows="4"
+                :error="$errors->first('description')"
+                placeholder="Stručný popis jídla..."
+            >{{ old('description', $meal->description) }}</x-textarea>
 
-        <div>
-            <h3>Suroviny</h3>
-            <div id="ingredients-container"></div>
-            <button type="button" id="add-ingredient">Přidat surovinu</button>
-        </div>
+            <!-- Allergens Section -->
+            <div class="border-t border-neutral-200 pt-6">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-neutral-700 mb-2">
+                        Alergeny
+                    </label>
+                    <p class="text-sm text-neutral-600 mb-3">Vyberte alergeny přítomné v tomto jídle</p>
+                </div>
 
-        <div>
-            <a href="{{ route('meals.index') }}">Zrušit</a>
-            <button type="submit">Uložit změny</button>
-        </div>
-    </form>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach($allergens as $allergen)
+                        @php
+                            $isChecked = in_array($allergen->id, old('allergens', $meal->allergens->pluck('id')->toArray()));
+                        @endphp
+                        <label class="flex items-start p-3 border border-neutral-200 rounded-lg hover:bg-neutral-50 cursor-pointer transition-colors duration-200 {{ $isChecked ? 'bg-warning-50 border-warning-300' : '' }}">
+                            <input type="checkbox"
+                                   name="allergens[]"
+                                   value="{{ $allergen->id }}"
+                                   {{ $isChecked ? 'checked' : '' }}
+                                   class="mt-1 rounded border-neutral-300 text-primary-900 focus:ring-primary-500">
+                            <div class="ml-3 flex-1">
+                                <span class="block text-sm font-medium text-neutral-900">{{ $allergen->name }}</span>
+                                <span class="block text-xs text-neutral-600 mt-0.5">{{ $allergen->description }}</span>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+
+                @error('allergens')
+                    <p class="mt-2 text-sm text-accent-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Ingredients Section -->
+            <div class="border-t border-neutral-200 pt-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-neutral-900">Suroviny</h3>
+                        <p class="text-sm text-neutral-600 mt-1">Přidejte suroviny potřebné pro přípravu jídla</p>
+                    </div>
+                    <x-button variant="secondary" size="sm" type="button" id="add-ingredient">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Přidat surovinu
+                    </x-button>
+                </div>
+
+                <div id="ingredients-container" class="space-y-3"></div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-neutral-200">
+                <x-button variant="secondary" href="{{ route('meals.index') }}">
+                    Zrušit
+                </x-button>
+                <x-button variant="primary" type="submit">
+                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Uložit změny
+                </x-button>
+            </div>
+        </form>
+    </x-card>
 </div>
 
 @push('scripts')
