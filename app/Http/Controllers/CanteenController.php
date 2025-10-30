@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CanteenRequest;
 use App\Models\Canteen;
 use App\Services\RendezesService;
 use Illuminate\Http\Request;
@@ -28,15 +29,15 @@ class CanteenController extends Controller
 
         // filter
         if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->input('name') . '%');
+            $query->where('name', 'like', '%'.$request->input('name').'%');
         }
 
         if ($request->filled('location')) {
-            $query->where('location', 'like', '%' . $request->input('location') . '%');
+            $query->where('location', 'like', '%'.$request->input('location').'%');
         }
 
         if ($request->filled('description')) {
-            $query->where('description', 'like', '%' . $request->input('description') . '%');
+            $query->where('description', 'like', '%'.$request->input('description').'%');
         }
 
         $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
@@ -55,15 +56,9 @@ class CanteenController extends Controller
         return view('canteens.create');
     }
 
-    public function store(Request $request)
+    public function store(CanteenRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        Canteen::create($validated);
+        Canteen::create($request->validated());
 
         return redirect()->route('canteens.index')
             ->with('success', 'Jídelna byla úspěšně vytvořena.');
@@ -79,15 +74,9 @@ class CanteenController extends Controller
         return view('canteens.edit', compact('canteen'));
     }
 
-    public function update(Request $request, Canteen $canteen)
+    public function update(CanteenRequest $request, Canteen $canteen)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        $canteen->update($validated);
+        $canteen->update($request->validated());
 
         return redirect()->route('canteens.index')
             ->with('success', 'Jídelna byla úspěšně aktualizována.');

@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class RendezesService
@@ -11,10 +10,6 @@ class RendezesService
     /**
      * Érvényesített rendezési paraméterek lekérése a kérésből
      *
-     * @param Request $keres
-     * @param array $engedеlyezettMezok
-     * @param string $alapertelmezettMezo
-     * @param string $alapertelmezettSorrend
      * @return array ['rendezes_szerint' => string, 'rendezes_sorrend' => string]
      */
     public function getRendezesiParameterek(
@@ -27,12 +22,12 @@ class RendezesService
         $rendezesSorrend = $keres->get('rendezes_sorrend', $alapertelmezettSorrend);
 
         // Rendezési mező érvényesítése
-        if (!in_array($rendezesszerint, $engedеlyezettMezok)) {
+        if (! in_array($rendezesszerint, $engedеlyezettMezok)) {
             $rendezesszerint = $alapertelmezettMezo;
         }
 
         // Rendezési sorrend érvényesítése
-        if (!in_array($rendezesSorrend, ['novekvo', 'csokkeno'])) {
+        if (! in_array($rendezesSorrend, ['novekvo', 'csokkeno'])) {
             $rendezesSorrend = $alapertelmezettSorrend;
         }
 
@@ -45,14 +40,13 @@ class RendezesService
     /**
      * Rendezés alkalmazása lekérdezés építőre
      *
-     * @param \Illuminate\Database\Eloquent\Builder $lekerdezes
-     * @param string $rendezesszerint
-     * @param string $rendezesSorrend
+     * @param  \Illuminate\Database\Eloquent\Builder  $lekerdezes
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function rendezesAlkalmazasa($lekerdezes, string $rendezesszerint, string $rendezesSorrend)
     {
         $sqlSorrend = $rendezesSorrend === 'novekvo' ? 'asc' : 'desc';
+
         return $lekerdezes->orderBy($rendezesszerint, $sqlSorrend);
     }
 
@@ -60,10 +54,7 @@ class RendezesService
      * Rendezés alkalmazása modell-specifikus szabályokkal
      * ANTI-MINTA: Keménykódolt logika konkrét modellekhez
      *
-     * @param \Illuminate\Database\Eloquent\Builder $lekerdezes
-     * @param string $rendezesszerint
-     * @param string $rendezesSorrend
-     * @param string $modellNev
+     * @param  \Illuminate\Database\Eloquent\Builder  $lekerdezes
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function rendezesAlkalmazasaModellSzabalyokkal($lekerdezes, string $rendezesszerint, string $rendezesSorrend, string $modellNev)
@@ -84,10 +75,6 @@ class RendezesService
 
     /**
      * Annak ellenőrzése, hogy a rendezési mező létezik-e az adatbázis táblában
-     *
-     * @param string $tabla
-     * @param string $mezo
-     * @return bool
      */
     public function rendezesiMezoLetezikE(string $tabla, string $mezo): bool
     {
@@ -96,12 +83,6 @@ class RendezesService
 
     /**
      * Rendezési paraméterek lekérése karakterláncként
-     *
-     * @param Request $keres
-     * @param array $engedеlyezettMezok
-     * @param string $alapertelmezettMezo
-     * @param string $alapertelmezettSorrend
-     * @return string
      */
     public function getRendezesiParameterekMintSzoveg(
         Request $keres,
@@ -110,17 +91,12 @@ class RendezesService
         string $alapertelmezettSorrend = 'novekvo'
     ): string {
         $parameterek = $this->getRendezesiParameterek($keres, $engedеlyezettMezok, $alapertelmezettMezo, $alapertelmezettSorrend);
-        return $parameterek['rendezes_szerint'] . ':' . $parameterek['rendezes_sorrend'];
+
+        return $parameterek['rendezes_szerint'].':'.$parameterek['rendezes_sorrend'];
     }
 
     /**
      * Rendezési paraméterek lekérése nézethez extra adatokkal
-     *
-     * @param Request $keres
-     * @param array $engedеlyezettMezok
-     * @param string $alapertelmezettMezo
-     * @param string $alapertelmezettSorrend
-     * @return array
      */
     public function getRendezesiParameterekNezethez(
         Request $keres,
@@ -131,7 +107,7 @@ class RendezesService
         $parameterek = $this->getRendezesiParameterek($keres, $engedеlyezettMezok, $alapertelmezettMezo, $alapertelmezettSorrend);
 
         $parameterek['rendezes_ikon'] = $parameterek['rendezes_sorrend'] === 'novekvo' ? '↑' : '↓';
-        $parameterek['rendezes_cimke'] = ucfirst($parameterek['rendezes_szerint']) . ' (' . strtoupper($parameterek['rendezes_sorrend']) . ')';
+        $parameterek['rendezes_cimke'] = ucfirst($parameterek['rendezes_szerint']).' ('.strtoupper($parameterek['rendezes_sorrend']).')';
         $parameterek['ellentetes_sorrend'] = $parameterek['rendezes_sorrend'] === 'novekvo' ? 'csokkeno' : 'novekvo';
 
         return $parameterek;
@@ -139,11 +115,6 @@ class RendezesService
 
     /**
      * Rendezési paraméterek lekérése kérésből (alternatív módszer)
-     *
-     * @param Request $keres
-     * @param array $mezok
-     * @param string $alapertelmezes
-     * @return array
      */
     public function getRendezesiParameterekKeresbol(
         Request $keres,
@@ -153,11 +124,11 @@ class RendezesService
         $rendezesszerint = $keres->input('rendezes_szerint', $alapertelmezes);
         $rendezesSorrend = $keres->input('rendezes_sorrend', 'novekvo');
 
-        if (!empty($mezok) && !in_array($rendezesszerint, $mezok)) {
+        if (! empty($mezok) && ! in_array($rendezesszerint, $mezok)) {
             $rendezesszerint = $alapertelmezes;
         }
 
-        if (!in_array($rendezesSorrend, ['novekvo', 'csokkeno'])) {
+        if (! in_array($rendezesSorrend, ['novekvo', 'csokkeno'])) {
             $rendezesSorrend = 'novekvo';
         }
 

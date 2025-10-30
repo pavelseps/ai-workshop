@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Menu;
 use App\Models\Canteen;
 use App\Models\Meal;
+use App\Models\Menu;
 use Carbon\Carbon;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class MenuSeeder extends Seeder
@@ -21,6 +20,7 @@ class MenuSeeder extends Seeder
 
         if ($canteens->isEmpty() || $meals->isEmpty()) {
             $this->command->warn('Nejprve je třeba spustit CanteenSeeder a MealSeeder!');
+
             return;
         }
 

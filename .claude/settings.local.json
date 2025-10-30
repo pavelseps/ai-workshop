@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make docker-init:*)",
+      "mcp__playwright__browser_snapshot",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_take_screenshot",
+      "Bash(php artisan:*)",
+      "Bash(./vendor/bin/pint:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

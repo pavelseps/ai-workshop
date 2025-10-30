@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MealRequest;
 use App\Models\Meal;
 use App\Services\RendezesService;
 use Illuminate\Http\Request;
@@ -28,11 +29,11 @@ class MealController extends Controller
 
         // filter
         if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->input('name') . '%');
+            $query->where('name', 'like', '%'.$request->input('name').'%');
         }
 
         if ($request->filled('description')) {
-            $query->where('description', 'like', '%' . $request->input('description') . '%');
+            $query->where('description', 'like', '%'.$request->input('description').'%');
         }
 
         if ($request->filled('price_from')) {
@@ -59,15 +60,9 @@ class MealController extends Controller
         return view('meals.create');
     }
 
-    public function store(Request $request)
+    public function store(MealRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'nullable|numeric|min:0',
-        ]);
-
-        Meal::create($validated);
+        Meal::create($request->validated());
 
         return redirect()->route('meals.index')
             ->with('success', 'Jídlo bylo úspěšně vytvořeno.');
@@ -83,15 +78,9 @@ class MealController extends Controller
         return view('meals.edit', compact('meal'));
     }
 
-    public function update(Request $request, Meal $meal)
+    public function update(MealRequest $request, Meal $meal)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'nullable|numeric|min:0',
-        ]);
-
-        $meal->update($validated);
+        $meal->update($request->validated());
 
         return redirect()->route('meals.index')
             ->with('success', 'Jídlo bylo úspěšně aktualizováno.');

@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Menu;
+use App\Http\Requests\MenuRequest;
 use App\Models\Canteen;
 use App\Models\Meal;
+use App\Models\Menu;
 use App\Services\RendezesService;
 use Illuminate\Http\Request;
 
@@ -60,18 +61,13 @@ class MenuController extends Controller
     {
         $canteens = Canteen::all();
         $meals = Meal::all();
+
         return view('menus.create', compact('canteens', 'meals'));
     }
 
-    public function store(Request $request)
+    public function store(MenuRequest $request)
     {
-        $validated = $request->validate([
-            'canteen_id' => 'required|exists:canteens,id',
-            'meal_id' => 'required|exists:meals,id',
-            'date' => 'required|date',
-        ]);
-
-        Menu::create($validated);
+        Menu::create($request->validated());
 
         return redirect()->route('menus.index')
             ->with('success', 'Jídelníček byl úspěšně vytvořen.');
@@ -80,6 +76,7 @@ class MenuController extends Controller
     public function show(Menu $menu)
     {
         $menu->load(['canteen', 'meal']);
+
         return view('menus.show', compact('menu'));
     }
 
@@ -87,18 +84,13 @@ class MenuController extends Controller
     {
         $canteens = Canteen::all();
         $meals = Meal::all();
+
         return view('menus.edit', compact('menu', 'canteens', 'meals'));
     }
 
-    public function update(Request $request, Menu $menu)
+    public function update(MenuRequest $request, Menu $menu)
     {
-        $validated = $request->validate([
-            'canteen_id' => 'required|exists:canteens,id',
-            'meal_id' => 'required|exists:meals,id',
-            'date' => 'required|date',
-        ]);
-
-        $menu->update($validated);
+        $menu->update($request->validated());
 
         return redirect()->route('menus.index')
             ->with('success', 'Jídelníček byl úspěšně aktualizován.');
