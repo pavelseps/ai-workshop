@@ -31,6 +31,19 @@
     </div>
 
     <div>
+        <h3>Alergeny</h3>
+        @if($meal->allergens->isNotEmpty())
+            <ul>
+                @foreach($meal->allergens as $allergen)
+                    <li>{{ $allergen->name }} - {{ $allergen->description }}</li>
+                @endforeach
+            </ul>
+        @else
+            <p>Žádné alergeny</p>
+        @endif
+    </div>
+
+    <div>
         <h3>Vytvořeno</h3>
         <p>{{ $meal->created_at->format('d.m.Y H:i') }}</p>
     </div>

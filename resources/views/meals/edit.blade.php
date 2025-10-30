@@ -35,6 +35,21 @@
         </div>
 
         <div>
+            <label for="allergens">Alergeny</label>
+            <select name="allergens[]" id="allergens" multiple size="5">
+                @foreach($allergens as $allergen)
+                    <option value="{{ $allergen->id }}" {{ in_array($allergen->id, old('allergens', $meal->allergens->pluck('id')->toArray())) ? 'selected' : '' }}>
+                        {{ $allergen->name }}
+                    </option>
+                @endforeach
+            </select>
+            <p style="font-size: 0.875rem; color: #666;">Držte Ctrl (Cmd na Macu) pro výběr více alergenů</p>
+            @error('allergens')
+                <p>{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
             <a href="{{ route('meals.index') }}">Zrušit</a>
             <button type="submit">Uložit změny</button>
         </div>

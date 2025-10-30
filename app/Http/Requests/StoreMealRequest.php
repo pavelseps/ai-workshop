@@ -17,6 +17,8 @@ class StoreMealRequest extends FormRequest
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'nullable|numeric|min:0',
+            'allergens' => 'nullable|array',
+            'allergens.*' => 'exists:allergens,id',
         ];
     }
 

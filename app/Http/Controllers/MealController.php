@@ -48,7 +48,7 @@ class MealController extends Controller
         );
 
         return view('meals.index', [
-            'meals' => $query->get(),
+            'meals' => $query->with('allergens')->get(),
             'sortBy' => $sortingParams['sort_by'],
             'sortOrder' => $sortingParams['sort_order'],
             'filters' => $request->only(['name', 'description', 'price_from', 'price_to']),
@@ -57,12 +57,15 @@ class MealController extends Controller
 
     public function create()
     {
-        return view('meals.create');
+        return view('meals.create', [
+            'allergens' => \App\Models\Allergen::all(),
+        ]);
     }
 
     public function store(StoreMealRequest $request)
     {
-        Meal::create($request->validated());
+        $meal = Meal::create($request->validated());
+        $meal->allergens()->sync($request->input('allergens', []));
 
         return redirect()
             ->route('meals.index')
@@ -76,12 +79,16 @@ class MealController extends Controller
 
     public function edit(Meal $meal)
     {
-        return view('meals.edit', compact('meal'));
+        return view('meals.edit', [
+            'meal' => $meal,
+            'allergens' => \App\Models\Allergen::all(),
+        ]);
     }
 
     public function update(UpdateMealRequest $request, Meal $meal)
     {
         $meal->update($request->validated());
+        $meal->allergens()->sync($request->input('allergens', []));
 
         return redirect()
             ->route('meals.index')

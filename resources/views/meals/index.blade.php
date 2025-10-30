@@ -39,6 +39,7 @@
                             @endif
                         </a>
                     </th>
+                    <th>Alergeny</th>
                     <th>Akce</th>
                 </tr>
             </thead>
@@ -50,6 +51,13 @@
                         <td>
                             @if($meal->price)
                                 {{ number_format($meal->price, 2, ',', ' ') }} Kč
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td>
+                            @if($meal->allergens->isNotEmpty())
+                                {{ $meal->allergens->pluck('name')->join(', ') }}
                             @else
                                 -
                             @endif
