@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreMealRequest;
+use App\Http\Requests\UpdateMealRequest;
 use App\Models\Meal;
 use App\Services\RendezesService;
 use Illuminate\Http\Request;
 
 class MealController extends Controller
 {
-    protected RendezesService $rendezesService;
-
-    public function __construct(RendezesService $rendezesService)
-    {
-        $this->rendezesService = $rendezesService;
-    }
+    public function __construct(
+        protected RendezesService $sortingService
+    ) {}
 
     public function index(Request $request)
     {
-        $rendezesiParameterek = $this->rendezesService->getRendezesiParameterek(
+        $sortingParams = $this->sortingService->getRendezesiParameterek(
             $request,
             ['name', 'price', 'created_at'],
             'name',
@@ -26,7 +25,66 @@ class MealController extends Controller
 
         $query = Meal::query();
 
-        // filter
+        $this->applyFilters($query, $request);
+
+        $query = $this->sortingService->rendezesAlkalmazasa(
+            $query,
+            $sortingParams['rendezes_szerint'],
+            $sortingParams['rendezes_sorrend']
+        );
+
+        return view('meals.index', [
+            'meals' => $query->get(),
+            'rendezesszerint' => $sortingParams['rendezes_szerint'],
+            'rendezesSorrend' => $sortingParams['rendezes_sorrend'],
+            'szurok' => $request->only(['name', 'description', 'price_from', 'price_to']),
+        ]);
+    }
+
+    public function create()
+    {
+        return view('meals.create');
+    }
+
+    public function store(StoreMealRequest $request)
+    {
+        Meal::create($request->validated());
+
+        return redirect()
+            ->route('meals.index')
+            ->with('success', 'Jídlo bylo úspěšně vytvořeno.');
+    }
+
+    public function show(Meal $meal)
+    {
+        return view('meals.show', compact('meal'));
+    }
+
+    public function edit(Meal $meal)
+    {
+        return view('meals.edit', compact('meal'));
+    }
+
+    public function update(UpdateMealRequest $request, Meal $meal)
+    {
+        $meal->update($request->validated());
+
+        return redirect()
+            ->route('meals.index')
+            ->with('success', 'Jídlo bylo úspěšně aktualizováno.');
+    }
+
+    public function destroy(Meal $meal)
+    {
+        $meal->delete();
+
+        return redirect()
+            ->route('meals.index')
+            ->with('success', 'Jídlo bylo úspěšně smazáno.');
+    }
+
+    private function applyFilters($query, Request $request): void
+    {
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->input('name') . '%');
         }
@@ -42,66 +100,5 @@ class MealController extends Controller
         if ($request->filled('price_to')) {
             $query->where('price', '<=', $request->input('price_to'));
         }
-
-        $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
-        $meals = $query->get();
-
-        return view('meals.index', [
-            'meals' => $meals,
-            'rendezesszerint' => $rendezesiParameterek['rendezes_szerint'],
-            'rendezesSorrend' => $rendezesiParameterek['rendezes_sorrend'],
-            'szurok' => $request->only(['name', 'description', 'price_from', 'price_to']),
-        ]);
-    }
-
-    public function create()
-    {
-        return view('meals.create');
-    }
-
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'nullable|numeric|min:0',
-        ]);
-
-        Meal::create($validated);
-
-        return redirect()->route('meals.index')
-            ->with('success', 'Jídlo bylo úspěšně vytvořeno.');
-    }
-
-    public function show(Meal $meal)
-    {
-        return view('meals.show', compact('meal'));
-    }
-
-    public function edit(Meal $meal)
-    {
-        return view('meals.edit', compact('meal'));
-    }
-
-    public function update(Request $request, Meal $meal)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'nullable|numeric|min:0',
-        ]);
-
-        $meal->update($validated);
-
-        return redirect()->route('meals.index')
-            ->with('success', 'Jídlo bylo úspěšně aktualizováno.');
-    }
-
-    public function destroy(Meal $meal)
-    {
-        $meal->delete();
-
-        return redirect()->route('meals.index')
-            ->with('success', 'Jídlo bylo úspěšně smazáno.');
     }
 }
