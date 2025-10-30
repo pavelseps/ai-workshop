@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CanteenRequest;
 use App\Models\Canteen;
+use App\Services\FilterService;
 use App\Services\RendezesService;
 use Illuminate\Http\Request;
 
@@ -11,9 +12,12 @@ class CanteenController extends Controller
 {
     protected RendezesService $rendezesService;
 
-    public function __construct(RendezesService $rendezesService)
+    protected FilterService $filterService;
+
+    public function __construct(RendezesService $rendezesService, FilterService $filterService)
     {
         $this->rendezesService = $rendezesService;
+        $this->filterService = $filterService;
     }
 
     public function index(Request $request)
@@ -25,20 +29,11 @@ class CanteenController extends Controller
             'novekvo'
         );
 
-        $query = Canteen::query();
-
-        // filter
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%'.$request->input('name').'%');
-        }
-
-        if ($request->filled('location')) {
-            $query->where('location', 'like', '%'.$request->input('location').'%');
-        }
-
-        if ($request->filled('description')) {
-            $query->where('description', 'like', '%'.$request->input('description').'%');
-        }
+        $query = $this->filterService->apply(
+            Canteen::query(),
+            $request,
+            Canteen::class
+        );
 
         $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
         $canteens = $query->get();

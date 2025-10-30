@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Contracts\Filterable;
+use App\Models\Concerns\HasFilterScopes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Menu extends Model
+class Menu extends Model implements Filterable
 {
+    use HasFilterScopes;
+
     protected $fillable = [
         'canteen_id',
         'meal_id',
@@ -25,5 +29,23 @@ class Menu extends Model
     public function meal(): BelongsTo
     {
         return $this->belongsTo(Meal::class);
+    }
+
+    /**
+     * Get filter configuration for all filterable fields.
+     *
+     * @return array<string, string|array<string, mixed>>
+     */
+    public static function getFilterConfig(): array
+    {
+        return [
+            'canteen_id' => 'exact',
+            'meal_id' => 'exact',
+            'date_range' => [
+                'type' => 'range',
+                'field' => 'date',
+                'parameters' => ['date_from', 'date_to'],
+            ],
+        ];
     }
 }

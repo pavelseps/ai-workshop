@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MealRequest;
 use App\Models\Meal;
+use App\Services\FilterService;
 use App\Services\RendezesService;
 use Illuminate\Http\Request;
 
@@ -11,9 +12,12 @@ class MealController extends Controller
 {
     protected RendezesService $rendezesService;
 
-    public function __construct(RendezesService $rendezesService)
+    protected FilterService $filterService;
+
+    public function __construct(RendezesService $rendezesService, FilterService $filterService)
     {
         $this->rendezesService = $rendezesService;
+        $this->filterService = $filterService;
     }
 
     public function index(Request $request)
@@ -25,24 +29,11 @@ class MealController extends Controller
             'novekvo'
         );
 
-        $query = Meal::query();
-
-        // filter
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%'.$request->input('name').'%');
-        }
-
-        if ($request->filled('description')) {
-            $query->where('description', 'like', '%'.$request->input('description').'%');
-        }
-
-        if ($request->filled('price_from')) {
-            $query->where('price', '>=', $request->input('price_from'));
-        }
-
-        if ($request->filled('price_to')) {
-            $query->where('price', '<=', $request->input('price_to'));
-        }
+        $query = $this->filterService->apply(
+            Meal::query(),
+            $request,
+            Meal::class
+        );
 
         $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
         $meals = $query->get();

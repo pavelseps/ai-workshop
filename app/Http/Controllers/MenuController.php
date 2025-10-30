@@ -6,6 +6,7 @@ use App\Http\Requests\MenuRequest;
 use App\Models\Canteen;
 use App\Models\Meal;
 use App\Models\Menu;
+use App\Services\FilterService;
 use App\Services\RendezesService;
 use Illuminate\Http\Request;
 
@@ -13,9 +14,12 @@ class MenuController extends Controller
 {
     protected RendezesService $rendezesService;
 
-    public function __construct(RendezesService $rendezesService)
+    protected FilterService $filterService;
+
+    public function __construct(RendezesService $rendezesService, FilterService $filterService)
     {
         $this->rendezesService = $rendezesService;
+        $this->filterService = $filterService;
     }
 
     public function index(Request $request)
@@ -27,24 +31,11 @@ class MenuController extends Controller
             'csokkeno'
         );
 
-        $query = Menu::with(['canteen', 'meal']);
-
-        // filter
-        if ($request->filled('canteen_id')) {
-            $query->where('canteen_id', $request->input('canteen_id'));
-        }
-
-        if ($request->filled('meal_id')) {
-            $query->where('meal_id', $request->input('meal_id'));
-        }
-
-        if ($request->filled('date_from')) {
-            $query->where('date', '>=', $request->input('date_from'));
-        }
-
-        if ($request->filled('date_to')) {
-            $query->where('date', '<=', $request->input('date_to'));
-        }
+        $query = $this->filterService->apply(
+            Menu::with(['canteen', 'meal']),
+            $request,
+            Menu::class
+        );
 
         $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
         $menus = $query->get();

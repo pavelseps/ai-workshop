@@ -6,7 +6,8 @@
       "mcp__playwright__browser_navigate",
       "mcp__playwright__browser_take_screenshot",
       "Bash(php artisan:*)",
-      "Bash(./vendor/bin/pint:*)"
+      "Bash(./vendor/bin/pint:*)",
+      "Bash(mkdir:*)"
     ],
     "deny": [],
     "ask": []
