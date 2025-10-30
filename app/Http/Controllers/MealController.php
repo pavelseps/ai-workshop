@@ -5,39 +5,39 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMealRequest;
 use App\Http\Requests\UpdateMealRequest;
 use App\Models\Meal;
-use App\Services\RendezesService;
+use App\Services\SortingService;
 use Illuminate\Http\Request;
 
 class MealController extends Controller
 {
     public function __construct(
-        protected RendezesService $sortingService
+        protected SortingService $sortingService
     ) {}
 
     public function index(Request $request)
     {
-        $sortingParams = $this->sortingService->getRendezesiParameterek(
+        $sortingParams = $this->sortingService->getSortingParameters(
             $request,
             ['name', 'price', 'created_at'],
             'name',
-            'novekvo'
+            'asc'
         );
 
         $query = Meal::query();
 
         $this->applyFilters($query, $request);
 
-        $query = $this->sortingService->rendezesAlkalmazasa(
+        $query = $this->sortingService->applySorting(
             $query,
-            $sortingParams['rendezes_szerint'],
-            $sortingParams['rendezes_sorrend']
+            $sortingParams['sort_by'],
+            $sortingParams['sort_order']
         );
 
         return view('meals.index', [
             'meals' => $query->get(),
-            'rendezesszerint' => $sortingParams['rendezes_szerint'],
-            'rendezesSorrend' => $sortingParams['rendezes_sorrend'],
-            'szurok' => $request->only(['name', 'description', 'price_from', 'price_to']),
+            'sortBy' => $sortingParams['sort_by'],
+            'sortOrder' => $sortingParams['sort_order'],
+            'filters' => $request->only(['name', 'description', 'price_from', 'price_to']),
         ]);
     }
 

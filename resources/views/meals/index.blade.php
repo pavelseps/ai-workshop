@@ -15,10 +15,10 @@
             <thead>
                 <tr>
                     <th>
-                        <a href="{{ route('meals.index', ['rendezes_szerint' => 'name', 'rendezes_sorrend' => $rendezesszerint === 'name' && $rendezesSorrend === 'novekvo' ? 'csokkeno' : 'novekvo']) }}">
+                        <a href="{{ route('meals.index', ['sort_by' => 'name', 'sort_order' => $sortBy === 'name' && $sortOrder === 'asc' ? 'desc' : 'asc']) }}">
                             Název
-                            @if($rendezesszerint === 'name')
-                                @if($rendezesSorrend === 'novekvo')
+                            @if($sortBy === 'name')
+                                @if($sortOrder === 'asc')
                                     ↑
                                 @else
                                     ↓
@@ -28,10 +28,10 @@
                     </th>
                     <th>Popis</th>
                     <th>
-                        <a href="{{ route('meals.index', ['rendezes_szerint' => 'price', 'rendezes_sorrend' => $rendezesszerint === 'price' && $rendezesSorrend === 'novekvo' ? 'csokkeno' : 'novekvo']) }}">
+                        <a href="{{ route('meals.index', ['sort_by' => 'price', 'sort_order' => $sortBy === 'price' && $sortOrder === 'asc' ? 'desc' : 'asc']) }}">
                             Cena
-                            @if($rendezesszerint === 'price')
-                                @if($rendezesSorrend === 'novekvo')
+                            @if($sortBy === 'price')
+                                @if($sortOrder === 'asc')
                                     ↑
                                 @else
                                     ↓
