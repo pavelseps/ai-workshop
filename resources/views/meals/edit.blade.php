@@ -4,39 +4,17 @@
 
 @section('content')
 <div>
-    <h1>Upravit jídlo</h1>
+    <h1 class="text-2xl font-semibold mb-1">Upravit jídlo</h1>
 
-    <form action="{{ route('meals.update', $meal) }}" method="POST">
+    <form action="{{ route('meals.update', $meal) }}" method="POST" class="mt-4 max-w-2xl">
         @csrf
         @method('PUT')
 
-        <div>
-            <label for="name">Název *</label>
-            <input type="text" name="name" id="name" value="{{ old('name', $meal->name) }}" required>
-            @error('name')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
+        @include('meals._form', ['meal' => $meal, 'allergens' => $allergens])
 
-        <div>
-            <label for="description">Popis</label>
-            <textarea name="description" id="description" rows="4">{{ old('description', $meal->description) }}</textarea>
-            @error('description')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div>
-            <label for="price">Cena (Kč)</label>
-            <input type="number" name="price" id="price" value="{{ old('price', $meal->price) }}" step="0.01" min="0">
-            @error('price')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div>
-            <a href="{{ route('meals.index') }}">Zrušit</a>
-            <button type="submit">Uložit změny</button>
+        <div class="flex gap-2">
+            <a href="{{ route('meals.index') }}" class="px-4 py-2 border border-[#e3e3e0] rounded-sm text-sm hover:bg-[#f5f5f4]">Zrušit</a>
+            <button type="submit" class="px-4 py-2 bg-orange-600 text-white rounded-sm text-sm hover:bg-orange-700">Uložit změny</button>
         </div>
     </form>
 </div>

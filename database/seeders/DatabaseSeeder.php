@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             CanteenSeeder::class,
             MealSeeder::class,
             MenuSeeder::class,
+            AllergenSeeder::class,
         ]);
     }
 }
