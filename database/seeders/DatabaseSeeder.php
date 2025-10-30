@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            AllergenSeeder::class,
             CanteenSeeder::class,
             MealSeeder::class,
             MenuSeeder::class,

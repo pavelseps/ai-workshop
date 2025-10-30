@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AllergenController;
 use App\Http\Controllers\CanteenController;
 use App\Http\Controllers\MealController;
 use App\Http\Controllers\MenuController;
@@ -12,3 +13,4 @@ Route::get('/', function () {
 Route::resource('canteens', CanteenController::class);
 Route::resource('meals', MealController::class);
 Route::resource('menus', MenuController::class);
+Route::resource('allergens', AllergenController::class);

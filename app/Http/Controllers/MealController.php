@@ -43,7 +43,7 @@ class MealController extends Controller
         $query = $this->filterService->applyFilters($query, $request, $filterConfig);
 
         $query = $this->sortingService->applySorting($query, $sortingParameters['sort_by'], $sortingParameters['sort_direction']);
-        $meals = $query->get();
+        $meals = $query->with('allergens', 'ingredients')->get();
 
         return view('meals.index', [
             'meals' => $meals,
@@ -60,7 +60,22 @@ class MealController extends Controller
 
     public function store(StoreMealRequest $request)
     {
-        Meal::create($request->validated());
+        $meal = Meal::create($request->validated());
+
+        if ($request->has('allergens')) {
+            $meal->allergens()->sync($request->allergens);
+        }
+
+        // Handle ingredients
+        if ($request->has('ingredients')) {
+            $ingredients = array_filter($request->ingredients, function($ingredient) {
+                return !empty(trim($ingredient));
+            });
+
+            foreach ($ingredients as $ingredientName) {
+                $meal->ingredients()->create(['name' => trim($ingredientName)]);
+            }
+        }
 
         return redirect()->route('meals.index')
             ->with('success', 'Jídlo bylo úspěšně vytvořeno.');
@@ -68,17 +83,38 @@ class MealController extends Controller
 
     public function show(Meal $meal)
     {
+        $meal->load('allergens', 'ingredients');
         return view('meals.show', compact('meal'));
     }
 
     public function edit(Meal $meal)
     {
+        $meal->load('allergens', 'ingredients');
         return view('meals.edit', compact('meal'));
     }
 
     public function update(UpdateMealRequest $request, Meal $meal)
     {
         $meal->update($request->validated());
+
+        if ($request->has('allergens')) {
+            $meal->allergens()->sync($request->allergens);
+        } else {
+            $meal->allergens()->sync([]);
+        }
+
+        // Handle ingredients - delete old ones and add new ones
+        $meal->ingredients()->delete();
+
+        if ($request->has('ingredients')) {
+            $ingredients = array_filter($request->ingredients, function($ingredient) {
+                return !empty(trim($ingredient));
+            });
+
+            foreach ($ingredients as $ingredientName) {
+                $meal->ingredients()->create(['name' => trim($ingredientName)]);
+            }
+        }
 
         return redirect()->route('meals.index')
             ->with('success', 'Jídlo bylo úspěšně aktualizováno.');
