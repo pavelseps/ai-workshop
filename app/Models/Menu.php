@@ -10,9 +10,15 @@ use App\Services\SortConfig;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @use HasFilterScopes<Menu>
+ * @use HasSortScopes<Menu>
+ */
 class Menu extends Model implements Filterable, Sortable
 {
+    /** @phpstan-ignore missingType.generics */
     use HasFilterScopes;
+    /** @phpstan-ignore missingType.generics */
     use HasSortScopes;
 
     protected $fillable = [
@@ -25,11 +31,17 @@ class Menu extends Model implements Filterable, Sortable
         'date' => 'date',
     ];
 
+    /**
+     * @return BelongsTo<Canteen, $this>
+     */
     public function canteen(): BelongsTo
     {
         return $this->belongsTo(Canteen::class);
     }
 
+    /**
+     * @return BelongsTo<Meal, $this>
+     */
     public function meal(): BelongsTo
     {
         return $this->belongsTo(Meal::class);

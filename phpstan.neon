@@ -1,0 +1,19 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/shipmonk/dead-code-detector/rules.neon
+
+parameters:
+    level: 10
+    paths:
+        - app
+
+    # Ignore auto-generated files (if they exist)
+    excludePaths:
+        - app/Console/Kernel.php (?)
+        - app/Exceptions/Handler.php (?)
+        - app/Http/Kernel.php (?)
+        - app/Providers/AppServiceProvider.php (?)
+        - app/Providers/AuthServiceProvider.php (?)
+        - app/Providers/RouteServiceProvider.php (?)
+        - app/Providers/EventServiceProvider.php (?)

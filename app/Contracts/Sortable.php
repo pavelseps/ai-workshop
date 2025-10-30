@@ -7,7 +7,7 @@ use App\Services\SortConfig;
 /**
  * Interface for models that support sorting functionality
  *
- * Models implementing this interface can be sorted by the SortService.
+ * Models implementing this interface can be sorted by the Sorting facade.
  * The configuration defines what fields can be sorted and defaults.
  *
  * Example:

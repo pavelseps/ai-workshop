@@ -2,15 +2,22 @@
 
 namespace App\Models\Concerns;
 
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Trait providing reusable filter scopes for Eloquent models
+ *
+ * @template TModel of \Illuminate\Database\Eloquent\Model
+ */
 trait HasFilterScopes
 {
     /**
      * Generic scope to filter by text field using LIKE search.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
-    public function scopeFilterByTextField($query, string $field, ?string $value)
+    public function scopeFilterByTextField(Builder $query, string $field, ?string $value): Builder
     {
         return $value ? $query->where($field, 'like', '%'.$value.'%') : $query;
     }
@@ -18,11 +25,11 @@ trait HasFilterScopes
     /**
      * Generic scope to filter by exact match.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Builder<TModel>  $query
      * @param  mixed  $value
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder<TModel>
      */
-    public function scopeFilterByExactMatch($query, string $field, $value)
+    public function scopeFilterByExactMatch(Builder $query, string $field, mixed $value): Builder
     {
         return $value !== null ? $query->where($field, $value) : $query;
     }
@@ -30,12 +37,12 @@ trait HasFilterScopes
     /**
      * Generic scope to filter by numeric or date range.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Builder<TModel>  $query
      * @param  mixed  $from
      * @param  mixed  $to
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder<TModel>
      */
-    public function scopeFilterByRange($query, string $field, $from, $to)
+    public function scopeFilterByRange(Builder $query, string $field, mixed $from, mixed $to): Builder
     {
         if ($from !== null) {
             $query->where($field, '>=', $from);

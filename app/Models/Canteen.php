@@ -10,9 +10,15 @@ use App\Services\SortConfig;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @use HasFilterScopes<Canteen>
+ * @use HasSortScopes<Canteen>
+ */
 class Canteen extends Model implements Filterable, Sortable
 {
+    /** @phpstan-ignore missingType.generics */
     use HasFilterScopes;
+    /** @phpstan-ignore missingType.generics */
     use HasSortScopes;
 
     protected $fillable = [
@@ -21,6 +27,9 @@ class Canteen extends Model implements Filterable, Sortable
         'description',
     ];
 
+    /**
+     * @return HasMany<Menu, $this>
+     */
     public function menus(): HasMany
     {
         return $this->hasMany(Menu::class);

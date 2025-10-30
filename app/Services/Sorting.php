@@ -20,9 +20,10 @@ class Sorting
      * This is the main method controllers should use.
      * Modifies the query in place and returns the config for views.
      *
-     * @param  Builder  $query  Query to sort (modified in place)
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     * @param  Builder<TModel>  $query  Query to sort (modified in place)
      * @param  Request  $request  HTTP request with sort parameters
-     * @param  string  $modelClass  Model class name
+     * @param  class-string<TModel>  $modelClass  Model class name
      * @return SortConfig  Resolved sort configuration for views
      */
     public static function apply(Builder $query, Request $request, string $modelClass): SortConfig
@@ -41,6 +42,7 @@ class Sorting
         $config = $modelClass::getSortConfig()->resolveFromRequest($request);
 
         // Apply primary sort
+        /** @phpstan-ignore method.notFound */
         $query->sortBy($config->getSortBy(), $config->getSortDirection());
 
         // Apply secondary sorts

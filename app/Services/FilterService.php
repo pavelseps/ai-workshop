@@ -10,6 +10,11 @@ class FilterService
 {
     /**
      * Apply filters to a query based on request data and model filter configuration.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     * @param  Builder<TModel>  $query
+     * @param  class-string<TModel>  $modelClass
+     * @return Builder<TModel>
      */
     public function apply(Builder $query, Request $request, string $modelClass): Builder
     {
@@ -36,7 +41,7 @@ class FilterService
      * @param  string|array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function normalizeConfig(string $fieldKey, $config): array
+    protected function normalizeConfig(string $fieldKey, string|array $config): array
     {
         // Already full config
         if (is_array($config) && isset($config['scope'])) {
@@ -59,10 +64,11 @@ class FilterService
         }
 
         // Array with 'type' but no 'scope' - build scope from type
-        if (is_array($config) && isset($config['type'])) {
+        if (isset($config['type']) && is_string($config['type'])) {
             $type = $config['type'];
-            $field = $config['field'] ?? $fieldKey;
-            $parameters = $config['parameters'] ?? [$fieldKey];
+            $field = (isset($config['field']) && is_string($config['field'])) ? $config['field'] : $fieldKey;
+            /** @var array<int, string> $parameters */
+            $parameters = (isset($config['parameters']) && is_array($config['parameters'])) ? $config['parameters'] : [$fieldKey];
 
             return match ($type) {
                 'text' => [
@@ -91,6 +97,7 @@ class FilterService
      */
     protected function shouldApplyFilter(Request $request, array $config): bool
     {
+        /** @var array<int, string> $parameters */
         $parameters = $config['parameters'] ?? [];
 
         foreach ($parameters as $param) {
@@ -105,19 +112,24 @@ class FilterService
     /**
      * Apply the filter scope to the query.
      *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     * @param  Builder<TModel>  $query
      * @param  array<string, mixed>  $config
+     * @return Builder<TModel>
      */
     protected function applyFilter(Builder $query, Request $request, array $config): Builder
     {
         $scope = $config['scope'] ?? null;
+        /** @var array<int, string> $parameters */
         $parameters = $config['parameters'] ?? [];
 
-        if (! $scope) {
+        if (! $scope || ! is_string($scope)) {
             return $query;
         }
 
-        $values = array_map(fn ($param) => $request->input($param), $parameters);
+        $values = array_map(fn (string $param): mixed => $request->input($param), $parameters);
 
+        /** @phpstan-ignore return.type */
         return $query->{$scope}(...$values);
     }
 }

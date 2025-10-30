@@ -16,7 +16,10 @@
       "Bash(docker-compose up:*)",
       "Bash(curl:*)",
       "Bash(docker logs:*)",
-      "mcp__playwright__browser_close"
+      "mcp__playwright__browser_close",
+      "Bash(make docker-down:*)",
+      "Bash(make docker-up:*)",
+      "WebSearch"
     ],
     "deny": [],
     "ask": []

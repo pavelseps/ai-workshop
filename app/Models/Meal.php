@@ -10,9 +10,15 @@ use App\Services\SortConfig;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @use HasFilterScopes<Meal>
+ * @use HasSortScopes<Meal>
+ */
 class Meal extends Model implements Filterable, Sortable
 {
+    /** @phpstan-ignore missingType.generics */
     use HasFilterScopes;
+    /** @phpstan-ignore missingType.generics */
     use HasSortScopes;
 
     protected $fillable = [
@@ -25,6 +31,9 @@ class Meal extends Model implements Filterable, Sortable
         'price' => 'decimal:2',
     ];
 
+    /**
+     * @return HasMany<Menu, $this>
+     */
     public function menus(): HasMany
     {
         return $this->hasMany(Menu::class);

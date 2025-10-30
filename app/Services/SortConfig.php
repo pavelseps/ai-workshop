@@ -11,6 +11,10 @@ use Illuminate\Http\Request;
  */
 class SortConfig
 {
+    /**
+     * @param  array<int, string>  $allowedFields
+     * @param  array<string, string>  $secondarySorts
+     */
     public function __construct(
         public readonly array $allowedFields,
         public readonly string $defaultField,
@@ -28,16 +32,20 @@ class SortConfig
      */
     public function resolveFromRequest(Request $request): self
     {
-        $sortBy = $request->get('sort_by', $this->defaultField);
-        $sortDirection = $request->get('sort_direction', $this->defaultDirection);
+        $sortByInput = $request->get('sort_by', $this->defaultField);
+        $sortDirectionInput = $request->get('sort_direction', $this->defaultDirection);
+
+        // Ensure we have strings
+        $sortBy = is_string($sortByInput) ? $sortByInput : $this->defaultField;
+        $sortDirection = is_string($sortDirectionInput) ? $sortDirectionInput : $this->defaultDirection;
 
         // Validate sort field
-        if (!in_array($sortBy, $this->allowedFields)) {
+        if (!in_array($sortBy, $this->allowedFields, true)) {
             $sortBy = $this->defaultField;
         }
 
         // Validate sort direction
-        if (!in_array($sortDirection, ['asc', 'desc'])) {
+        if (!in_array($sortDirection, ['asc', 'desc'], true)) {
             $sortDirection = $this->defaultDirection;
         }
 
@@ -65,51 +73,5 @@ class SortConfig
     public function getSortDirection(): string
     {
         return $this->sortDirection ?? $this->defaultDirection;
-    }
-
-    /**
-     * Get the opposite direction (for toggle links)
-     */
-    public function getOppositeDirection(): string
-    {
-        return $this->getSortDirection() === 'asc' ? 'desc' : 'asc';
-    }
-
-    /**
-     * Get sort icon for display
-     */
-    public function getIcon(): string
-    {
-        return $this->getSortDirection() === 'asc' ? '↑' : '↓';
-    }
-
-    /**
-     * Get formatted label for display
-     */
-    public function getLabel(): string
-    {
-        return ucfirst($this->getSortBy()) . ' (' . strtoupper($this->getSortDirection()) . ')';
-    }
-
-    /**
-     * Get as string representation
-     */
-    public function toString(): string
-    {
-        return $this->getSortBy() . ':' . $this->getSortDirection();
-    }
-
-    /**
-     * Get as array for view
-     */
-    public function toArray(): array
-    {
-        return [
-            'sort_by' => $this->getSortBy(),
-            'sort_direction' => $this->getSortDirection(),
-            'sort_icon' => $this->getIcon(),
-            'sort_label' => $this->getLabel(),
-            'opposite_direction' => $this->getOppositeDirection(),
-        ];
     }
 }

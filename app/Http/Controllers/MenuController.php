@@ -8,6 +8,8 @@ use App\Models\Meal;
 use App\Models\Menu;
 use App\Services\FilterService;
 use App\Services\Sorting;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class MenuController extends Controller
@@ -19,7 +21,7 @@ class MenuController extends Controller
         $this->filterService = $filterService;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $query = $this->filterService->apply(
             Menu::with(['canteen', 'meal']),
@@ -38,7 +40,7 @@ class MenuController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         $canteens = Canteen::all();
         $meals = Meal::all();
@@ -46,7 +48,7 @@ class MenuController extends Controller
         return view('menus.create', compact('canteens', 'meals'));
     }
 
-    public function store(MenuRequest $request)
+    public function store(MenuRequest $request): RedirectResponse
     {
         Menu::create($request->validated());
 
@@ -54,14 +56,14 @@ class MenuController extends Controller
             ->with('success', 'Jídelníček byl úspěšně vytvořen.');
     }
 
-    public function show(Menu $menu)
+    public function show(Menu $menu): View
     {
         $menu->load(['canteen', 'meal']);
 
         return view('menus.show', compact('menu'));
     }
 
-    public function edit(Menu $menu)
+    public function edit(Menu $menu): View
     {
         $canteens = Canteen::all();
         $meals = Meal::all();
@@ -69,7 +71,7 @@ class MenuController extends Controller
         return view('menus.edit', compact('menu', 'canteens', 'meals'));
     }
 
-    public function update(MenuRequest $request, Menu $menu)
+    public function update(MenuRequest $request, Menu $menu): RedirectResponse
     {
         $menu->update($request->validated());
 
@@ -77,7 +79,7 @@ class MenuController extends Controller
             ->with('success', 'Jídelníček byl úspěšně aktualizován.');
     }
 
-    public function destroy(Menu $menu)
+    public function destroy(Menu $menu): RedirectResponse
     {
         $menu->delete();
 

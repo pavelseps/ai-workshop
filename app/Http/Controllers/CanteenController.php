@@ -6,6 +6,8 @@ use App\Http\Requests\CanteenRequest;
 use App\Models\Canteen;
 use App\Services\FilterService;
 use App\Services\Sorting;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class CanteenController extends Controller
@@ -17,7 +19,7 @@ class CanteenController extends Controller
         $this->filterService = $filterService;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $query = $this->filterService->apply(
             Canteen::query(),
@@ -36,12 +38,12 @@ class CanteenController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         return view('canteens.create');
     }
 
-    public function store(CanteenRequest $request)
+    public function store(CanteenRequest $request): RedirectResponse
     {
         Canteen::create($request->validated());
 
@@ -49,17 +51,17 @@ class CanteenController extends Controller
             ->with('success', 'Jídelna byla úspěšně vytvořena.');
     }
 
-    public function show(Canteen $canteen)
+    public function show(Canteen $canteen): View
     {
         return view('canteens.show', compact('canteen'));
     }
 
-    public function edit(Canteen $canteen)
+    public function edit(Canteen $canteen): View
     {
         return view('canteens.edit', compact('canteen'));
     }
 
-    public function update(CanteenRequest $request, Canteen $canteen)
+    public function update(CanteenRequest $request, Canteen $canteen): RedirectResponse
     {
         $canteen->update($request->validated());
 
@@ -67,7 +69,7 @@ class CanteenController extends Controller
             ->with('success', 'Jídelna byla úspěšně aktualizována.');
     }
 
-    public function destroy(Canteen $canteen)
+    public function destroy(Canteen $canteen): RedirectResponse
     {
         $canteen->delete();
 

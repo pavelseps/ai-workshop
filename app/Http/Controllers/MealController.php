@@ -6,6 +6,8 @@ use App\Http\Requests\MealRequest;
 use App\Models\Meal;
 use App\Services\FilterService;
 use App\Services\Sorting;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class MealController extends Controller
@@ -17,7 +19,7 @@ class MealController extends Controller
         $this->filterService = $filterService;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $query = $this->filterService->apply(
             Meal::query(),
@@ -36,12 +38,12 @@ class MealController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
         return view('meals.create');
     }
 
-    public function store(MealRequest $request)
+    public function store(MealRequest $request): RedirectResponse
     {
         Meal::create($request->validated());
 
@@ -49,17 +51,17 @@ class MealController extends Controller
             ->with('success', 'Jídlo bylo úspěšně vytvořeno.');
     }
 
-    public function show(Meal $meal)
+    public function show(Meal $meal): View
     {
         return view('meals.show', compact('meal'));
     }
 
-    public function edit(Meal $meal)
+    public function edit(Meal $meal): View
     {
         return view('meals.edit', compact('meal'));
     }
 
-    public function update(MealRequest $request, Meal $meal)
+    public function update(MealRequest $request, Meal $meal): RedirectResponse
     {
         $meal->update($request->validated());
 
@@ -67,7 +69,7 @@ class MealController extends Controller
             ->with('success', 'Jídlo bylo úspěšně aktualizováno.');
     }
 
-    public function destroy(Meal $meal)
+    public function destroy(Meal $meal): RedirectResponse
     {
         $meal->delete();
 
