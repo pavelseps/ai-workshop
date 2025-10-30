@@ -7,13 +7,15 @@ use App\Http\Requests\UpdateMenuRequest;
 use App\Models\Canteen;
 use App\Models\Meal;
 use App\Models\Menu;
+use App\Services\FilterService;
 use App\Services\SortingService;
 use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
     public function __construct(
-        protected SortingService $sortingService
+        protected SortingService $sortingService,
+        protected FilterService $filterService
     ) {}
 
     public function index(Request $request)
@@ -27,7 +29,19 @@ class MenuController extends Controller
 
         $query = Menu::with(['canteen', 'meal']);
 
-        $this->applyFilters($query, $request);
+        $query = $this->filterService->applyExactFilters(
+            $query,
+            $request,
+            ['canteen_id', 'meal_id']
+        );
+
+        $query = $this->filterService->applyRangeFilter(
+            $query,
+            $request,
+            'date',
+            'date_from',
+            'date_to'
+        );
 
         $query = $this->sortingService->applySorting(
             $query,
@@ -92,24 +106,5 @@ class MenuController extends Controller
         return redirect()
             ->route('menus.index')
             ->with('success', 'Jídelníček byl úspěšně smazán.');
-    }
-
-    private function applyFilters($query, Request $request): void
-    {
-        if ($request->filled('canteen_id')) {
-            $query->where('canteen_id', $request->input('canteen_id'));
-        }
-
-        if ($request->filled('meal_id')) {
-            $query->where('meal_id', $request->input('meal_id'));
-        }
-
-        if ($request->filled('date_from')) {
-            $query->where('date', '>=', $request->input('date_from'));
-        }
-
-        if ($request->filled('date_to')) {
-            $query->where('date', '<=', $request->input('date_to'));
-        }
     }
 }

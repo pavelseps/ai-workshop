@@ -5,13 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCanteenRequest;
 use App\Http\Requests\UpdateCanteenRequest;
 use App\Models\Canteen;
+use App\Services\FilterService;
 use App\Services\SortingService;
 use Illuminate\Http\Request;
 
 class CanteenController extends Controller
 {
     public function __construct(
-        protected SortingService $sortingService
+        protected SortingService $sortingService,
+        protected FilterService $filterService
     ) {}
 
     public function index(Request $request)
@@ -25,7 +27,11 @@ class CanteenController extends Controller
 
         $query = Canteen::query();
 
-        $this->applyFilters($query, $request);
+        $query = $this->filterService->applyTextFilters(
+            $query,
+            $request,
+            ['name', 'location', 'description']
+        );
 
         $query = $this->sortingService->applySorting(
             $query,
@@ -81,20 +87,5 @@ class CanteenController extends Controller
         return redirect()
             ->route('canteens.index')
             ->with('success', 'Jídelna byla úspěšně smazána.');
-    }
-
-    private function applyFilters($query, Request $request): void
-    {
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->input('name') . '%');
-        }
-
-        if ($request->filled('location')) {
-            $query->where('location', 'like', '%' . $request->input('location') . '%');
-        }
-
-        if ($request->filled('description')) {
-            $query->where('description', 'like', '%' . $request->input('description') . '%');
-        }
     }
 }

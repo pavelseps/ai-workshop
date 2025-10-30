@@ -5,13 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMealRequest;
 use App\Http\Requests\UpdateMealRequest;
 use App\Models\Meal;
+use App\Services\FilterService;
 use App\Services\SortingService;
 use Illuminate\Http\Request;
 
 class MealController extends Controller
 {
     public function __construct(
-        protected SortingService $sortingService
+        protected SortingService $sortingService,
+        protected FilterService $filterService
     ) {}
 
     public function index(Request $request)
@@ -25,7 +27,19 @@ class MealController extends Controller
 
         $query = Meal::query();
 
-        $this->applyFilters($query, $request);
+        $query = $this->filterService->applyTextFilters(
+            $query,
+            $request,
+            ['name', 'description']
+        );
+
+        $query = $this->filterService->applyRangeFilter(
+            $query,
+            $request,
+            'price',
+            'price_from',
+            'price_to'
+        );
 
         $query = $this->sortingService->applySorting(
             $query,
@@ -81,24 +95,5 @@ class MealController extends Controller
         return redirect()
             ->route('meals.index')
             ->with('success', 'Jídlo bylo úspěšně smazáno.');
-    }
-
-    private function applyFilters($query, Request $request): void
-    {
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->input('name') . '%');
-        }
-
-        if ($request->filled('description')) {
-            $query->where('description', 'like', '%' . $request->input('description') . '%');
-        }
-
-        if ($request->filled('price_from')) {
-            $query->where('price', '>=', $request->input('price_from'));
-        }
-
-        if ($request->filled('price_to')) {
-            $query->where('price', '<=', $request->input('price_to'));
-        }
     }
 }
