@@ -61,6 +61,7 @@
                             </a>
                         </th>
                         <th class="px-6 py-4 text-left text-2xl font-bold">Popis</th>
+                        <th class="px-6 py-4 text-left text-2xl font-bold">Alergeny & Ingredience</th>
                         <th class="px-6 py-4 text-left">
                             <a href="{{ route('meals.index', ['sort_by' => 'price', 'sort_direction' => $sortBy === 'price' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}"
                                class="text-2xl font-bold hover:text-[var(--color-groovy-orange)] transition-colors flex items-center space-x-2 group">
@@ -94,6 +95,41 @@
                                 <span class="text-lg text-[var(--color-raccoon-dark)]">
                                     {{ Str::limit($meal->description, 50) ?? '-' }}
                                 </span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <div class="space-y-2">
+                                    @if($meal->allergens->isNotEmpty())
+                                        <div class="flex flex-wrap gap-1">
+                                            @foreach($meal->allergens->take(3) as $allergen)
+                                                <span class="inline-flex items-center px-2 py-1 bg-[var(--color-groovy-red)] border-2 border-[var(--color-raccoon-mask)] rounded-lg text-white text-xs font-bold">
+                                                    ⚠️ {{ $allergen->name }}
+                                                </span>
+                                            @endforeach
+                                            @if($meal->allergens->count() > 3)
+                                                <span class="inline-flex items-center px-2 py-1 bg-gray-400 border-2 border-[var(--color-raccoon-mask)] rounded-lg text-white text-xs font-bold">
+                                                    +{{ $meal->allergens->count() - 3 }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @endif
+                                    @if($meal->ingredients->isNotEmpty())
+                                        <div class="flex flex-wrap gap-1">
+                                            @foreach($meal->ingredients->take(3) as $ingredient)
+                                                <span class="inline-flex items-center px-2 py-1 bg-[var(--color-groovy-lime)] border-2 border-[var(--color-raccoon-mask)] rounded-lg text-[var(--color-raccoon-mask)] text-xs font-bold">
+                                                    {{ $ingredient->name }}
+                                                </span>
+                                            @endforeach
+                                            @if($meal->ingredients->count() > 3)
+                                                <span class="inline-flex items-center px-2 py-1 bg-gray-400 border-2 border-[var(--color-raccoon-mask)] rounded-lg text-white text-xs font-bold">
+                                                    +{{ $meal->ingredients->count() - 3 }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @endif
+                                    @if($meal->allergens->isEmpty() && $meal->ingredients->isEmpty())
+                                        <span class="text-sm text-gray-400">-</span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="px-6 py-5">
                                 <span class="text-xl font-bold text-[var(--color-groovy-orange)]">

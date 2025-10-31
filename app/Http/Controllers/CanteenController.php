@@ -14,11 +14,13 @@ class CanteenController extends Controller
 {
     protected FilterService $filterService;
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function __construct(FilterService $filterService)
     {
         $this->filterService = $filterService;
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function index(Request $request): View
     {
         $query = $this->filterService->apply(
@@ -38,11 +40,13 @@ class CanteenController extends Controller
         ]);
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function create(): View
     {
         return view('canteens.create');
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function store(CanteenRequest $request): RedirectResponse
     {
         Canteen::create($request->validated());
@@ -51,16 +55,19 @@ class CanteenController extends Controller
             ->with('success', 'Jídelna byla úspěšně vytvořena.');
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function show(Canteen $canteen): View
     {
         return view('canteens.show', compact('canteen'));
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function edit(Canteen $canteen): View
     {
         return view('canteens.edit', compact('canteen'));
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function update(CanteenRequest $request, Canteen $canteen): RedirectResponse
     {
         $canteen->update($request->validated());
@@ -69,6 +76,7 @@ class CanteenController extends Controller
             ->with('success', 'Jídelna byla úspěšně aktualizována.');
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function destroy(Canteen $canteen): RedirectResponse
     {
         $canteen->delete();

@@ -18,6 +18,7 @@ class Canteen extends Model implements Filterable, Sortable
 {
     /** @phpstan-ignore missingType.generics */
     use HasFilterScopes;
+
     /** @phpstan-ignore missingType.generics */
     use HasSortScopes;
 
@@ -29,6 +30,7 @@ class Canteen extends Model implements Filterable, Sortable
 
     /**
      * @return HasMany<Menu, $this>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function menus(): HasMany
     {

@@ -8,6 +8,7 @@ class CanteenRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function authorize(): bool
     {
@@ -18,6 +19,7 @@ class CanteenRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function rules(): array
     {

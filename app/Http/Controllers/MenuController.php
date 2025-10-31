@@ -16,11 +16,13 @@ class MenuController extends Controller
 {
     protected FilterService $filterService;
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function __construct(FilterService $filterService)
     {
         $this->filterService = $filterService;
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function index(Request $request): View
     {
         $query = $this->filterService->apply(
@@ -40,6 +42,7 @@ class MenuController extends Controller
         ]);
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function create(): View
     {
         $canteens = Canteen::all();
@@ -48,6 +51,7 @@ class MenuController extends Controller
         return view('menus.create', compact('canteens', 'meals'));
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function store(MenuRequest $request): RedirectResponse
     {
         Menu::create($request->validated());
@@ -56,6 +60,7 @@ class MenuController extends Controller
             ->with('success', 'Jídelníček byl úspěšně vytvořen.');
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function show(Menu $menu): View
     {
         $menu->load(['canteen', 'meal']);
@@ -63,6 +68,7 @@ class MenuController extends Controller
         return view('menus.show', compact('menu'));
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function edit(Menu $menu): View
     {
         $canteens = Canteen::all();
@@ -71,6 +77,7 @@ class MenuController extends Controller
         return view('menus.edit', compact('menu', 'canteens', 'meals'));
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function update(MenuRequest $request, Menu $menu): RedirectResponse
     {
         $menu->update($request->validated());
@@ -79,6 +86,7 @@ class MenuController extends Controller
             ->with('success', 'Jídelníček byl úspěšně aktualizován.');
     }
 
+    /** @phpstan-ignore shipmonk.deadMethod */
     public function destroy(Menu $menu): RedirectResponse
     {
         $menu->delete();

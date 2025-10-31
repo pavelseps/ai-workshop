@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             CanteenSeeder::class,
+            AllergenSeeder::class,
             MealSeeder::class,
             MenuSeeder::class,
         ]);

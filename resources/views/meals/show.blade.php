@@ -74,6 +74,45 @@
         </div>
     </div>
 
+    <!-- Allergens Card -->
+    @if($meal->allergens->isNotEmpty())
+    <div class="bg-[var(--color-groovy-red)]/20 border-chunky rounded-[var(--radius-groovy)] p-8 relative overflow-hidden">
+        <div class="relative z-10">
+            <h3 class="text-2xl font-bold text-[var(--color-raccoon-mask)] mb-4 flex items-center space-x-2">
+                <span class="text-3xl">⚠️</span>
+                <span>Alergeny</span>
+            </h3>
+            <div class="flex flex-wrap gap-3">
+                @foreach($meal->allergens as $allergen)
+                    <span class="inline-flex items-center px-5 py-2 bg-[var(--color-groovy-red)] border-4 border-[var(--color-raccoon-mask)] rounded-full shadow-[var(--shadow-glow-red)] text-white font-bold text-lg">
+                        {{ $allergen->name }}
+                    </span>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Ingredients Card -->
+    @if($meal->ingredients->isNotEmpty())
+    <div class="bg-[var(--color-groovy-lime)]/20 border-chunky rounded-[var(--radius-groovy)] p-8 relative overflow-hidden">
+        <x-raccoon size="md" animation="float" class="absolute -top-4 -right-4 opacity-20" delay="0.5s" />
+        <div class="relative z-10">
+            <h3 class="text-2xl font-bold text-[var(--color-raccoon-mask)] mb-4 flex items-center space-x-2">
+                <span class="text-3xl">🥕</span>
+                <span>Ingredience</span>
+            </h3>
+            <div class="flex flex-wrap gap-3">
+                @foreach($meal->ingredients as $ingredient)
+                    <span class="inline-flex items-center px-5 py-2 bg-[var(--color-groovy-lime)] border-4 border-[var(--color-raccoon-mask)] rounded-full shadow-[var(--shadow-glow-yellow)] text-[var(--color-raccoon-mask)] font-bold text-lg">
+                        {{ $ingredient->name }}
+                    </span>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- Timestamps Card -->
     <div class="bg-white/90 border-groovy rounded-[var(--radius-groovy)] p-6 backdrop-blur-sm">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -12,6 +12,7 @@ class FilterService
      * Apply filters to a query based on request data and model filter configuration.
      *
      * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
      * @param  Builder<TModel>  $query
      * @param  class-string<TModel>  $modelClass
      * @return Builder<TModel>
@@ -113,6 +114,7 @@ class FilterService
      * Apply the filter scope to the query.
      *
      * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
      * @param  Builder<TModel>  $query
      * @param  array<string, mixed>  $config
      * @return Builder<TModel>
@@ -123,13 +125,13 @@ class FilterService
         /** @var array<int, string> $parameters */
         $parameters = $config['parameters'] ?? [];
 
-        if (! $scope || ! is_string($scope)) {
+        if ($scope === null || ! is_string($scope)) {
             return $query;
         }
 
         $values = array_map(fn (string $param): mixed => $request->input($param), $parameters);
 
-        /** @phpstan-ignore return.type */
+        /** @phpstan-ignore method.dynamicName, return.type */
         return $query->{$scope}(...$values);
     }
 }

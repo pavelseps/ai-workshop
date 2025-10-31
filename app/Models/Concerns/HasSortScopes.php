@@ -21,9 +21,11 @@ trait HasSortScopes
      * @param  string  $field  The field to sort by
      * @param  string  $direction  The sort direction ('asc' or 'desc')
      * @return Builder<TModel>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function scopeSortBy(Builder $query, string $field, string $direction = 'asc'): Builder
     {
+        /** @phpstan-ignore staticMethod.dynamicCall */
         return $query->orderBy($field, $direction);
     }
 }

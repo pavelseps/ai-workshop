@@ -18,6 +18,7 @@ class Menu extends Model implements Filterable, Sortable
 {
     /** @phpstan-ignore missingType.generics */
     use HasFilterScopes;
+
     /** @phpstan-ignore missingType.generics */
     use HasSortScopes;
 
@@ -33,6 +34,7 @@ class Menu extends Model implements Filterable, Sortable
 
     /**
      * @return BelongsTo<Canteen, $this>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function canteen(): BelongsTo
     {
@@ -41,6 +43,7 @@ class Menu extends Model implements Filterable, Sortable
 
     /**
      * @return BelongsTo<Meal, $this>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function meal(): BelongsTo
     {

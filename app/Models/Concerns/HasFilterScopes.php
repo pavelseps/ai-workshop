@@ -16,18 +16,19 @@ trait HasFilterScopes
      *
      * @param  Builder<TModel>  $query
      * @return Builder<TModel>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function scopeFilterByTextField(Builder $query, string $field, ?string $value): Builder
     {
-        return $value ? $query->where($field, 'like', '%'.$value.'%') : $query;
+        return $value !== null && $value !== '' ? $query->where($field, 'like', '%'.$value.'%') : $query;
     }
 
     /**
      * Generic scope to filter by exact match.
      *
      * @param  Builder<TModel>  $query
-     * @param  mixed  $value
      * @return Builder<TModel>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function scopeFilterByExactMatch(Builder $query, string $field, mixed $value): Builder
     {
@@ -38,9 +39,8 @@ trait HasFilterScopes
      * Generic scope to filter by numeric or date range.
      *
      * @param  Builder<TModel>  $query
-     * @param  mixed  $from
-     * @param  mixed  $to
      * @return Builder<TModel>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function scopeFilterByRange(Builder $query, string $field, mixed $from, mixed $to): Builder
     {

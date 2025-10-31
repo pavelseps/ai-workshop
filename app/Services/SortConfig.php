@@ -22,8 +22,7 @@ class SortConfig
         public readonly array $secondarySorts = [],
         public readonly ?string $sortBy = null,
         public readonly ?string $sortDirection = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Resolve sort parameters from request
@@ -40,12 +39,12 @@ class SortConfig
         $sortDirection = is_string($sortDirectionInput) ? $sortDirectionInput : $this->defaultDirection;
 
         // Validate sort field
-        if (!in_array($sortBy, $this->allowedFields, true)) {
+        if (! in_array($sortBy, $this->allowedFields, true)) {
             $sortBy = $this->defaultField;
         }
 
         // Validate sort direction
-        if (!in_array($sortDirection, ['asc', 'desc'], true)) {
+        if (! in_array($sortDirection, ['asc', 'desc'], true)) {
             $sortDirection = $this->defaultDirection;
         }
 

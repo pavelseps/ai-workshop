@@ -21,7 +21,16 @@
       "Bash(make docker-up:*)",
       "WebSearch",
       "Bash(make docker-dev:*)",
-      "Bash(make docker-npm:*)"
+      "Bash(make docker-npm:*)",
+      "Bash(docker ps:*)",
+      "mcp__playwright__browser_type",
+      "mcp__playwright__browser_evaluate",
+      "mcp__playwright__browser_wait_for",
+      "mcp__playwright__browser_console_messages",
+      "mcp__playwright__browser_press_key",
+      "mcp__playwright__browser_install",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)"
     ],
     "deny": [],
     "ask": []

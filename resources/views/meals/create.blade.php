@@ -87,6 +87,67 @@
                 @enderror
             </div>
 
+            <!-- Allergens Field -->
+            <div class="relative">
+                <label class="block text-2xl font-bold text-[var(--color-raccoon-mask)] mb-3 flex items-center space-x-2">
+                    <span class="text-3xl">⚠️</span>
+                    <span>Alergeny</span>
+                </label>
+                <div class="grid grid-cols-2 gap-4">
+                    @foreach($allergens as $allergen)
+                        <label class="flex items-center space-x-3 px-4 py-3 border-4 border-[var(--color-raccoon-mask)] rounded-[var(--radius-groovy)] bg-[var(--color-raccoon-light)] hover:bg-white hover:border-[var(--color-groovy-red)] hover:shadow-[var(--shadow-glow-red)] transition-all duration-300 cursor-pointer">
+                            <input type="checkbox"
+                                   name="allergens[]"
+                                   value="{{ $allergen->id }}"
+                                   {{ in_array($allergen->id, old('allergens', [])) ? 'checked' : '' }}
+                                   class="w-6 h-6 border-4 border-[var(--color-raccoon-mask)] rounded-lg accent-[var(--color-groovy-red)] cursor-pointer">
+                            <span class="font-bold text-lg text-[var(--color-raccoon-mask)]">{{ $allergen->name }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('allergens')
+                    <div class="mt-3 bg-[var(--color-groovy-pink)] border-4 border-[var(--color-raccoon-mask)] rounded-2xl p-4 animate-wavy">
+                        <p class="text-white font-bold flex items-center space-x-2">
+                            <span class="text-2xl">⚠️</span>
+                            <span>{{ $message }}</span>
+                        </p>
+                    </div>
+                @enderror
+            </div>
+
+            <!-- Ingredients Field -->
+            <div class="relative">
+                <label for="ingredient-input" class="block text-2xl font-bold text-[var(--color-raccoon-mask)] mb-3 flex items-center space-x-2">
+                    <span class="text-3xl">🥕</span>
+                    <span>Ingredience</span>
+                </label>
+                <p class="text-sm text-gray-600 mb-3">Zadejte ingredienci a stiskněte Enter</p>
+
+                <div data-tag-input="ingredients">
+                    <!-- Tags display area -->
+                    <div data-tags-container class="flex flex-wrap gap-3 mb-4 min-h-[3rem]"></div>
+
+                    <!-- Input field -->
+                    <input type="text"
+                           id="ingredient-input"
+                           data-tag-input-field
+                           placeholder="Zadejte ingredienci..."
+                           class="w-full px-6 py-4 text-xl border-4 border-[var(--color-raccoon-mask)] rounded-[var(--radius-groovy)] bg-[var(--color-raccoon-light)] focus:bg-white focus:border-[var(--color-groovy-green)] focus:shadow-[var(--shadow-glow-yellow)] transition-all duration-300 outline-none font-bold">
+
+                    <!-- Hidden inputs container -->
+                    <div data-tag-hidden-inputs></div>
+                </div>
+
+                @error('ingredients')
+                    <div class="mt-3 bg-[var(--color-groovy-pink)] border-4 border-[var(--color-raccoon-mask)] rounded-2xl p-4 animate-wavy">
+                        <p class="text-white font-bold flex items-center space-x-2">
+                            <span class="text-2xl">⚠️</span>
+                            <span>{{ $message }}</span>
+                        </p>
+                    </div>
+                @enderror
+            </div>
+
             <!-- Action Buttons -->
             <div class="flex items-center justify-between pt-6 border-t-4 border-[var(--color-raccoon-tan)]">
                 <a href="{{ route('meals.index') }}"

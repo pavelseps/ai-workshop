@@ -8,6 +8,7 @@ use App\Models\Concerns\HasFilterScopes;
 use App\Models\Concerns\HasSortScopes;
 use App\Services\SortConfig;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -18,6 +19,7 @@ class Meal extends Model implements Filterable, Sortable
 {
     /** @phpstan-ignore missingType.generics */
     use HasFilterScopes;
+
     /** @phpstan-ignore missingType.generics */
     use HasSortScopes;
 
@@ -33,10 +35,27 @@ class Meal extends Model implements Filterable, Sortable
 
     /**
      * @return HasMany<Menu, $this>
+     * @phpstan-ignore shipmonk.deadMethod
      */
     public function menus(): HasMany
     {
         return $this->hasMany(Menu::class);
+    }
+
+    /**
+     * @return BelongsToMany<Allergen, $this>
+     */
+    public function allergens(): BelongsToMany
+    {
+        return $this->belongsToMany(Allergen::class);
+    }
+
+    /**
+     * @return BelongsToMany<Ingredient, $this>
+     */
+    public function ingredients(): BelongsToMany
+    {
+        return $this->belongsToMany(Ingredient::class);
     }
 
     /**
