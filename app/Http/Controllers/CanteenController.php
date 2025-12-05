@@ -2,98 +2,82 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CanteenRequest;
 use App\Models\Canteen;
-use App\Services\RendezesService;
+use App\Services\FilterService;
+use App\Services\Sorting;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class CanteenController extends Controller
 {
-    protected RendezesService $rendezesService;
+    protected FilterService $filterService;
 
-    public function __construct(RendezesService $rendezesService)
+    /** @phpstan-ignore shipmonk.deadMethod */
+    public function __construct(FilterService $filterService)
     {
-        $this->rendezesService = $rendezesService;
+        $this->filterService = $filterService;
     }
 
-    public function index(Request $request)
+    /** @phpstan-ignore shipmonk.deadMethod */
+    public function index(Request $request): View
     {
-        $rendezesiParameterek = $this->rendezesService->getRendezesiParameterek(
+        $query = $this->filterService->apply(
+            Canteen::query(),
             $request,
-            ['name', 'location', 'created_at'],
-            'name',
-            'novekvo'
+            Canteen::class
         );
 
-        $query = Canteen::query();
-
-        // filter
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->input('name') . '%');
-        }
-
-        if ($request->filled('location')) {
-            $query->where('location', 'like', '%' . $request->input('location') . '%');
-        }
-
-        if ($request->filled('description')) {
-            $query->where('description', 'like', '%' . $request->input('description') . '%');
-        }
-
-        $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
+        $sortConfig = Sorting::apply($query, $request, Canteen::class);
         $canteens = $query->get();
 
         return view('canteens.index', [
             'canteens' => $canteens,
-            'rendezesszerint' => $rendezesiParameterek['rendezes_szerint'],
-            'rendezesSorrend' => $rendezesiParameterek['rendezes_sorrend'],
-            'szurok' => $request->only(['name', 'location', 'description']),
+            'sortBy' => $sortConfig->getSortBy(),
+            'sortDirection' => $sortConfig->getSortDirection(),
+            'filters' => $request->only(['name', 'location', 'description']),
         ]);
     }
 
-    public function create()
+    /** @phpstan-ignore shipmonk.deadMethod */
+    public function create(): View
     {
         return view('canteens.create');
     }
 
-    public function store(Request $request)
+    /** @phpstan-ignore shipmonk.deadMethod */
+    public function store(CanteenRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        Canteen::create($validated);
+        Canteen::create($request->validated());
 
         return redirect()->route('canteens.index')
             ->with('success', 'Jídelna byla úspěšně vytvořena.');
     }
 
-    public function show(Canteen $canteen)
+    /** @phpstan-ignore shipmonk.deadMethod */
+    public function show(Canteen $canteen): View
     {
         return view('canteens.show', compact('canteen'));
     }
 
-    public function edit(Canteen $canteen)
+    /** @phpstan-ignore shipmonk.deadMethod */
+    public function edit(Canteen $canteen): View
     {
         return view('canteens.edit', compact('canteen'));
     }
 
-    public function update(Request $request, Canteen $canteen)
+    /** @phpstan-ignore shipmonk.deadMethod */
+    public function update(CanteenRequest $request, Canteen $canteen): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-        ]);
-
-        $canteen->update($validated);
+        $canteen->update($request->validated());
 
         return redirect()->route('canteens.index')
             ->with('success', 'Jídelna byla úspěšně aktualizována.');
     }
 
-    public function destroy(Canteen $canteen)
+    /** @phpstan-ignore shipmonk.deadMethod */
+    public function destroy(Canteen $canteen): RedirectResponse
     {
         $canteen->delete();
 

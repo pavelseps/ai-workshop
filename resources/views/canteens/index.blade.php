@@ -3,64 +3,133 @@
 @section('title', 'Jídelny')
 
 @section('content')
-<div>
-    <h1>Jídelny</h1>
-    <p>Seznam všech jídelen</p>
-    <a href="{{ route('canteens.create') }}">Přidat jídelnu</a>
+<div class="space-y-8">
+    <!-- Groovy Header -->
+    <div class="bg-[var(--color-raccoon-light)] border-chunky rounded-[var(--radius-groovy)] p-8 pattern-waves relative overflow-hidden">
+        <div class="relative z-10 flex items-center justify-between">
+            <div class="flex items-center space-x-6">
+                <x-raccoon size="2xl" animation="wiggle" />
+                <div>
+                    <h1 class="text-6xl font-['Bangers'] text-[var(--color-raccoon-mask)] text-groovy-shadow">
+                        Jídelny
+                    </h1>
+                    <p class="text-xl text-[var(--color-raccoon-dark)] font-bold mt-2">
+                        Seznam všech jídelen
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('canteens.create') }}"
+               class="px-8 py-4 bg-sunset-gradient text-white text-2xl font-bold rounded-full border-4 border-[var(--color-raccoon-mask)] hover-grow hover-glow shadow-lg animate-pulse-glow">
+                ✨ Přidat jídelnu
+            </a>
+        </div>
+        <x-raccoon size="xl" animation="float" class="absolute -right-4 -bottom-4 opacity-30" delay="1s" />
+    </div>
 
     @if($canteens->isEmpty())
-        <p>Zatím nejsou žádné jídelny.</p>
+        <!-- Empty State -->
+        <div class="bg-[var(--color-groovy-yellow)] border-chunky rounded-[var(--radius-groovy)] p-16 text-center">
+            <x-raccoon size="2xl" animation="float" class="mx-auto mb-6 grayscale" />
+            <p class="text-3xl font-bold text-[var(--color-raccoon-mask)]">
+                Zatím nejsou žádné jídelny.
+            </p>
+            <p class="text-xl text-[var(--color-raccoon-dark)] mt-4">
+                Pojďme přidat první jídelnu a začít vařit! 🍜
+            </p>
+        </div>
     @else
-        <table>
-            <thead>
-                <tr>
-                    <th>
-                        <a href="{{ route('canteens.index', ['rendezes_szerint' => 'name', 'rendezes_sorrend' => $rendezesszerint === 'name' && $rendezesSorrend === 'novekvo' ? 'csokkeno' : 'novekvo']) }}">
-                            Název
-                            @if($rendezesszerint === 'name')
-                                @if($rendezesSorrend === 'novekvo')
-                                    ↑
+        <!-- Groovy Table Container -->
+        <div class="bg-white/90 border-chunky rounded-[var(--radius-groovy)] overflow-hidden backdrop-blur-sm">
+            <table class="w-full">
+                <thead>
+                    <tr class="bg-[var(--color-raccoon-mask)] text-[var(--color-groovy-yellow)] border-b-4 border-[var(--color-groovy-orange)]">
+                        <th class="px-6 py-4 text-left">
+                            <a href="{{ route('canteens.index', ['sort_by' => 'name', 'sort_direction' => $sortBy === 'name' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}"
+                               class="text-2xl font-bold hover:text-[var(--color-groovy-orange)] transition-colors flex items-center space-x-2 group">
+                                <span>Název</span>
+                                @if($sortBy === 'name')
+                                    <span class="text-3xl animate-bounce">
+                                        @if($sortDirection === 'asc')
+                                            ↑
+                                        @else
+                                            ↓
+                                        @endif
+                                    </span>
                                 @else
-                                    ↓
+                                    <span class="text-xl opacity-50 group-hover:opacity-100 transition-opacity">⇅</span>
                                 @endif
-                            @endif
-                        </a>
-                    </th>
-                    <th>
-                        <a href="{{ route('canteens.index', ['rendezes_szerint' => 'location', 'rendezes_sorrend' => $rendezesszerint === 'location' && $rendezesSorrend === 'novekvo' ? 'csokkeno' : 'novekvo']) }}">
-                            Umístění
-                            @if($rendezesszerint === 'location')
-                                @if($rendezesSorrend === 'novekvo')
-                                    ↑
+                            </a>
+                        </th>
+                        <th class="px-6 py-4 text-left">
+                            <a href="{{ route('canteens.index', ['sort_by' => 'location', 'sort_direction' => $sortBy === 'location' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}"
+                               class="text-2xl font-bold hover:text-[var(--color-groovy-orange)] transition-colors flex items-center space-x-2 group">
+                                <span>Umístění</span>
+                                @if($sortBy === 'location')
+                                    <span class="text-3xl animate-bounce">
+                                        @if($sortDirection === 'asc')
+                                            ↑
+                                        @else
+                                            ↓
+                                        @endif
+                                    </span>
                                 @else
-                                    ↓
+                                    <span class="text-xl opacity-50 group-hover:opacity-100 transition-opacity">⇅</span>
                                 @endif
-                            @endif
-                        </a>
-                    </th>
-                    <th>Popis</th>
-                    <th>Akce</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($canteens as $canteen)
-                    <tr>
-                        <td>{{ $canteen->name }}</td>
-                        <td>{{ $canteen->location ?? '-' }}</td>
-                        <td>{{ Str::limit($canteen->description, 50) ?? '-' }}</td>
-                        <td>
-                            <a href="{{ route('canteens.show', $canteen) }}">Detail</a>
-                            <a href="{{ route('canteens.edit', $canteen) }}">Upravit</a>
-                            <form action="{{ route('canteens.destroy', $canteen) }}" method="POST" onsubmit="return confirm('Opravdu chcete smazat tuto jídelnu?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit">Smazat</button>
-                            </form>
-                        </td>
+                            </a>
+                        </th>
+                        <th class="px-6 py-4 text-left text-2xl font-bold">Popis</th>
+                        <th class="px-6 py-4 text-center text-2xl font-bold">Akce</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach($canteens as $index => $canteen)
+                        <tr class="border-b-2 border-[var(--color-raccoon-tan)] hover:bg-[var(--color-groovy-yellow)]/30 transition-all duration-300 {{ $index % 2 === 0 ? 'bg-[var(--color-raccoon-light)]' : 'bg-white' }}">
+                            <td class="px-6 py-5">
+                                <span class="text-xl font-bold text-[var(--color-raccoon-mask)] flex items-center space-x-2">
+                                    <span class="text-2xl">🏢</span>
+                                    <span>{{ $canteen->name }}</span>
+                                </span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="text-lg text-[var(--color-raccoon-dark)]">
+                                    {{ $canteen->location ?? '-' }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="text-lg text-[var(--color-raccoon-dark)]">
+                                    {{ Str::limit($canteen->description, 50) ?? '-' }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <div class="flex items-center justify-center space-x-2">
+                                    <a href="{{ route('canteens.show', $canteen) }}"
+                                       class="px-4 py-2 bg-[var(--color-groovy-cyan)] text-[var(--color-raccoon-mask)] text-sm font-bold rounded-full border-2 border-[var(--color-raccoon-mask)] hover-grow hover:shadow-[var(--shadow-glow-cyan)] transition-all">
+                                        👁️ Detail
+                                    </a>
+                                    <a href="{{ route('canteens.edit', $canteen) }}"
+                                       class="px-4 py-2 bg-[var(--color-groovy-orange)] text-white text-sm font-bold rounded-full border-2 border-[var(--color-raccoon-mask)] hover-grow hover:shadow-[var(--shadow-glow-orange)] transition-all">
+                                        ✏️ Upravit
+                                    </a>
+                                    <form action="{{ route('canteens.destroy', $canteen) }}" method="POST" onsubmit="return confirm('Opravdu chcete smazat tuto jídelnu?');" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="px-4 py-2 bg-[var(--color-groovy-pink)] text-white text-sm font-bold rounded-full border-2 border-[var(--color-raccoon-mask)] hover-grow hover:shadow-[var(--shadow-glow-pink)] transition-all">
+                                            🗑️ Smazat
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Decorative Raccoon -->
+        <div class="flex justify-center mt-8">
+            <x-raccoon size="lg" animation="float" />
+        </div>
     @endif
 </div>
 @endsection
