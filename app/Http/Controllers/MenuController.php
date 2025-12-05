@@ -2,105 +2,100 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Menu;
+use App\Http\Requests\StoreMenuRequest;
+use App\Http\Requests\UpdateMenuRequest;
 use App\Models\Canteen;
 use App\Models\Meal;
-use App\Services\RendezesService;
+use App\Models\Menu;
+use App\Services\FilterService;
+use App\Services\SortingService;
 use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
-    protected RendezesService $rendezesService;
-
-    public function __construct(RendezesService $rendezesService)
-    {
-        $this->rendezesService = $rendezesService;
-    }
+    public function __construct(
+        protected SortingService $sortingService,
+        protected FilterService $filterService
+    ) {}
 
     public function index(Request $request)
     {
-        $rendezesiParameterek = $this->rendezesService->getRendezesiParameterek(
+        $sortingParams = $this->sortingService->getSortingParameters(
             $request,
             ['date', 'created_at'],
             'date',
-            'csokkeno'
+            'desc'
         );
 
         $query = Menu::with(['canteen', 'meal']);
 
-        // filter
-        if ($request->filled('canteen_id')) {
-            $query->where('canteen_id', $request->input('canteen_id'));
-        }
+        $query = $this->filterService->applyExactFilters(
+            $query,
+            $request,
+            ['canteen_id', 'meal_id']
+        );
 
-        if ($request->filled('meal_id')) {
-            $query->where('meal_id', $request->input('meal_id'));
-        }
+        $query = $this->filterService->applyRangeFilter(
+            $query,
+            $request,
+            'date',
+            'date_from',
+            'date_to'
+        );
 
-        if ($request->filled('date_from')) {
-            $query->where('date', '>=', $request->input('date_from'));
-        }
-
-        if ($request->filled('date_to')) {
-            $query->where('date', '<=', $request->input('date_to'));
-        }
-
-        $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
-        $menus = $query->get();
+        $query = $this->sortingService->applySorting(
+            $query,
+            $sortingParams['sort_by'],
+            $sortingParams['sort_order']
+        );
 
         return view('menus.index', [
-            'menus' => $menus,
-            'rendezesszerint' => $rendezesiParameterek['rendezes_szerint'],
-            'rendezesSorrend' => $rendezesiParameterek['rendezes_sorrend'],
-            'szurok' => $request->only(['canteen_id', 'meal_id', 'date_from', 'date_to']),
+            'menus' => $query->get(),
+            'sortBy' => $sortingParams['sort_by'],
+            'sortOrder' => $sortingParams['sort_order'],
+            'filters' => $request->only(['canteen_id', 'meal_id', 'date_from', 'date_to']),
         ]);
     }
 
     public function create()
     {
-        $canteens = Canteen::all();
-        $meals = Meal::all();
-        return view('menus.create', compact('canteens', 'meals'));
+        return view('menus.create', [
+            'canteens' => Canteen::all(),
+            'meals' => Meal::all(),
+        ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreMenuRequest $request)
     {
-        $validated = $request->validate([
-            'canteen_id' => 'required|exists:canteens,id',
-            'meal_id' => 'required|exists:meals,id',
-            'date' => 'required|date',
-        ]);
+        Menu::create($request->validated());
 
-        Menu::create($validated);
-
-        return redirect()->route('menus.index')
+        return redirect()
+            ->route('menus.index')
             ->with('success', 'Jídelníček byl úspěšně vytvořen.');
     }
 
     public function show(Menu $menu)
     {
         $menu->load(['canteen', 'meal']);
+
         return view('menus.show', compact('menu'));
     }
 
     public function edit(Menu $menu)
     {
-        $canteens = Canteen::all();
-        $meals = Meal::all();
-        return view('menus.edit', compact('menu', 'canteens', 'meals'));
+        return view('menus.edit', [
+            'menu' => $menu,
+            'canteens' => Canteen::all(),
+            'meals' => Meal::all(),
+        ]);
     }
 
-    public function update(Request $request, Menu $menu)
+    public function update(UpdateMenuRequest $request, Menu $menu)
     {
-        $validated = $request->validate([
-            'canteen_id' => 'required|exists:canteens,id',
-            'meal_id' => 'required|exists:meals,id',
-            'date' => 'required|date',
-        ]);
+        $menu->update($request->validated());
 
-        $menu->update($validated);
-
-        return redirect()->route('menus.index')
+        return redirect()
+            ->route('menus.index')
             ->with('success', 'Jídelníček byl úspěšně aktualizován.');
     }
 
@@ -108,7 +103,8 @@ class MenuController extends Controller
     {
         $menu->delete();
 
-        return redirect()->route('menus.index')
+        return redirect()
+            ->route('menus.index')
             ->with('success', 'Jídelníček byl úspěšně smazán.');
     }
 }

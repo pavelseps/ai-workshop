@@ -2,74 +2,85 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreMealRequest;
+use App\Http\Requests\UpdateMealRequest;
 use App\Models\Meal;
-use App\Services\RendezesService;
+use App\Services\FilterService;
+use App\Services\SortingService;
 use Illuminate\Http\Request;
 
 class MealController extends Controller
 {
-    protected RendezesService $rendezesService;
-
-    public function __construct(RendezesService $rendezesService)
-    {
-        $this->rendezesService = $rendezesService;
-    }
+    public function __construct(
+        protected SortingService $sortingService,
+        protected FilterService $filterService
+    ) {}
 
     public function index(Request $request)
     {
-        $rendezesiParameterek = $this->rendezesService->getRendezesiParameterek(
+        $sortingParams = $this->sortingService->getSortingParameters(
             $request,
             ['name', 'price', 'created_at'],
             'name',
-            'novekvo'
+            'asc'
         );
 
         $query = Meal::query();
 
-        // filter
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->input('name') . '%');
-        }
+        $query = $this->filterService->applyTextFilters(
+            $query,
+            $request,
+            ['name', 'description']
+        );
 
-        if ($request->filled('description')) {
-            $query->where('description', 'like', '%' . $request->input('description') . '%');
-        }
+        $query = $this->filterService->applyRangeFilter(
+            $query,
+            $request,
+            'price',
+            'price_from',
+            'price_to'
+        );
 
-        if ($request->filled('price_from')) {
-            $query->where('price', '>=', $request->input('price_from'));
-        }
-
-        if ($request->filled('price_to')) {
-            $query->where('price', '<=', $request->input('price_to'));
-        }
-
-        $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
-        $meals = $query->get();
+        $query = $this->sortingService->applySorting(
+            $query,
+            $sortingParams['sort_by'],
+            $sortingParams['sort_order']
+        );
 
         return view('meals.index', [
-            'meals' => $meals,
-            'rendezesszerint' => $rendezesiParameterek['rendezes_szerint'],
-            'rendezesSorrend' => $rendezesiParameterek['rendezes_sorrend'],
-            'szurok' => $request->only(['name', 'description', 'price_from', 'price_to']),
+            'meals' => $query->with('allergens')->get(),
+            'sortBy' => $sortingParams['sort_by'],
+            'sortOrder' => $sortingParams['sort_order'],
+            'filters' => $request->only(['name', 'description', 'price_from', 'price_to']),
         ]);
     }
 
     public function create()
     {
-        return view('meals.create');
+        return view('meals.create', [
+            'allergens' => \App\Models\Allergen::all(),
+            'units' => \App\Unit::cases(),
+        ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreMealRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'nullable|numeric|min:0',
-        ]);
+        $meal = Meal::create($request->validated());
+        $meal->allergens()->sync($request->input('allergens', []));
 
-        Meal::create($validated);
+        // Handle ingredients
+        if ($request->has('ingredients')) {
+            foreach ($request->input('ingredients') as $ingredient) {
+                $meal->ingredients()->create([
+                    'name' => $ingredient['name'],
+                    'quantity' => $ingredient['quantity'],
+                    'unit' => $ingredient['unit'],
+                ]);
+            }
+        }
 
-        return redirect()->route('meals.index')
+        return redirect()
+            ->route('meals.index')
             ->with('success', 'Jídlo bylo úspěšně vytvořeno.');
     }
 
@@ -80,20 +91,33 @@ class MealController extends Controller
 
     public function edit(Meal $meal)
     {
-        return view('meals.edit', compact('meal'));
+        return view('meals.edit', [
+            'meal' => $meal,
+            'allergens' => \App\Models\Allergen::all(),
+            'units' => \App\Unit::cases(),
+        ]);
     }
 
-    public function update(Request $request, Meal $meal)
+    public function update(UpdateMealRequest $request, Meal $meal)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'nullable|numeric|min:0',
-        ]);
+        $meal->update($request->validated());
+        $meal->allergens()->sync($request->input('allergens', []));
 
-        $meal->update($validated);
+        // Handle ingredients - delete all and recreate
+        $meal->ingredients()->delete();
 
-        return redirect()->route('meals.index')
+        if ($request->has('ingredients')) {
+            foreach ($request->input('ingredients') as $ingredient) {
+                $meal->ingredients()->create([
+                    'name' => $ingredient['name'],
+                    'quantity' => $ingredient['quantity'],
+                    'unit' => $ingredient['unit'],
+                ]);
+            }
+        }
+
+        return redirect()
+            ->route('meals.index')
             ->with('success', 'Jídlo bylo úspěšně aktualizováno.');
     }
 
@@ -101,7 +125,8 @@ class MealController extends Controller
     {
         $meal->delete();
 
-        return redirect()->route('meals.index')
+        return redirect()
+            ->route('meals.index')
             ->with('success', 'Jídlo bylo úspěšně smazáno.');
     }
 }
