@@ -1,18 +1,24 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\Canteen;
+use App\Http\Requests\CanteenCreateOrUpdateRequest;
 use App\Services\RendezesService;
+use App\Services\QueryFilterService;
+use App\DTO\FilterDefinition;
 use Illuminate\Http\Request;
 
 class CanteenController extends Controller
 {
     protected RendezesService $rendezesService;
+    protected QueryFilterService $queryFilterService;
 
-    public function __construct(RendezesService $rendezesService)
+    public function __construct(RendezesService $rendezesService, QueryFilterService $queryFilterService)
     {
         $this->rendezesService = $rendezesService;
+        $this->queryFilterService = $queryFilterService;
     }
 
     public function index(Request $request)
@@ -25,19 +31,12 @@ class CanteenController extends Controller
         );
 
         $query = Canteen::query();
-
-        // filter
-        if ($request->filled('name')) {
-            $query->where('name', 'like', '%' . $request->input('name') . '%');
-        }
-
-        if ($request->filled('location')) {
-            $query->where('location', 'like', '%' . $request->input('location') . '%');
-        }
-
-        if ($request->filled('description')) {
-            $query->where('description', 'like', '%' . $request->input('description') . '%');
-        }
+        $query = $this->queryFilterService->applyFilters($query, $request, [
+            FilterDefinition::globalLike(['name', 'location', 'description'], 'q'),
+            FilterDefinition::like('name', 'name'),
+            FilterDefinition::like('location', 'location'),
+            FilterDefinition::like('description', 'description'),
+        ]);
 
         $query = $this->rendezesService->rendezesAlkalmazasa($query, $rendezesiParameterek['rendezes_szerint'], $rendezesiParameterek['rendezes_sorrend']);
         $canteens = $query->get();
@@ -55,13 +54,9 @@ class CanteenController extends Controller
         return view('canteens.create');
     }
 
-    public function store(Request $request)
+    public function store(CanteenCreateOrUpdateRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         Canteen::create($validated);
 
@@ -79,13 +74,9 @@ class CanteenController extends Controller
         return view('canteens.edit', compact('canteen'));
     }
 
-    public function update(Request $request, Canteen $canteen)
+    public function update(CanteenCreateOrUpdateRequest $request, Canteen $canteen)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         $canteen->update($validated);
 
@@ -101,3 +92,5 @@ class CanteenController extends Controller
             ->with('success', 'Jídelna byla úspěšně smazána.');
     }
 }
+
+

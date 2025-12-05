@@ -4,38 +4,15 @@
 
 @section('content')
 <div>
-    <h1>Přidat jídlo</h1>
+    <h1 class="text-2xl font-semibold mb-1">Přidat jídlo</h1>
 
-    <form action="{{ route('meals.store') }}" method="POST">
+    <form action="{{ route('meals.store') }}" method="POST" class="mt-4 max-w-2xl">
         @csrf
+        @include('meals._form', ['allergens' => $allergens])
 
-        <div>
-            <label for="name">Název *</label>
-            <input type="text" name="name" id="name" value="{{ old('name') }}" required>
-            @error('name')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div>
-            <label for="description">Popis</label>
-            <textarea name="description" id="description" rows="4">{{ old('description') }}</textarea>
-            @error('description')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div>
-            <label for="price">Cena (Kč)</label>
-            <input type="number" name="price" id="price" value="{{ old('price') }}" step="0.01" min="0">
-            @error('price')
-                <p>{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div>
-            <a href="{{ route('meals.index') }}">Zrušit</a>
-            <button type="submit">Vytvořit jídlo</button>
+        <div class="flex gap-2">
+            <a href="{{ route('meals.index') }}" class="px-4 py-2 border border-[#e3e3e0] rounded-sm text-sm hover:bg-[#f5f5f4]">Zrušit</a>
+            <button type="submit" class="px-4 py-2 bg-orange-600 text-white rounded-sm text-sm hover:bg-orange-700">Vytvořit jídlo</button>
         </div>
     </form>
 </div>
