@@ -15,29 +15,29 @@ class CanteenSeeder extends Seeder
     {
         $canteens = [
             [
-                'name' => 'Studentská jídelna Albertov',
-                'location' => 'Albertov 7, Praha 2',
-                'description' => 'Hlavní studentská jídelna v centru Prahy s kapacitou 500 míst.',
+                'name' => 'Studenten-Mensa Albertov',
+                'location' => 'Albertov 7, Prag 2',
+                'description' => 'Hauptmensa für Studenten im Zentrum von Prag mit 500 Plätzen.',
             ],
             [
-                'name' => 'Menza Strahov',
-                'location' => 'Vaníčkova 5, Praha 6',
-                'description' => 'Největší studentská menza v ČR na kolejích Strahov.',
+                'name' => 'Mensa Strahov',
+                'location' => 'Vaníčkova 5, Prag 6',
+                'description' => 'Größte Studenten-Mensa in der Tschechischen Republik im Wohnheim Strahov.',
             ],
             [
-                'name' => 'Jídelna Technická',
-                'location' => 'Technická 12, Brno',
-                'description' => 'Jídelna pro studenty VUT v Brně.',
+                'name' => 'Technische Mensa',
+                'location' => 'Technická 12, Brünn',
+                'description' => 'Mensa für Studenten der Technischen Universität Brünn.',
             ],
             [
-                'name' => 'Kantýna IT Park',
-                'location' => 'IT Park, Brno',
-                'description' => 'Moderní firemní kantýna pro IT firmy.',
+                'name' => 'Kantine IT Park',
+                'location' => 'IT Park, Brünn',
+                'description' => 'Moderne Firmenkantine für IT-Unternehmen.',
             ],
             [
-                'name' => 'Školní jídelna ZŠ Radlická',
-                'location' => 'Radlická 115, Praha 5',
-                'description' => 'Školní jídelna pro žáky základní školy.',
+                'name' => 'Schulmensa Radlická-Grundschule',
+                'location' => 'Radlická 115, Prag 5',
+                'description' => 'Schulmensa für Grundschüler.',
             ],
         ];
 
